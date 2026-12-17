@@ -1,6 +1,9 @@
-import { CATEGORIES, PATTERNS, getPattern } from '../patterns';
+import { getPattern } from '../patterns';
+import type { PatternDef } from '../patterns/types';
 import { layout } from '../render/texture';
 import { normalise, type TextureState } from '../state';
+import { patternIcon } from './icons';
+import { PatternPicker } from './picker';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -13,7 +16,13 @@ export function bindPanel(initial: TextureState, onChange: (s: TextureState) => 
   let state = normalise(initial);
 
   const el = {
-    pattern: $<HTMLSelectElement>('pattern'),
+    patternBtn: $<HTMLButtonElement>('pattern-btn'),
+    patternName: $<HTMLSpanElement>('pattern-name'),
+    patternCat: $<HTMLSpanElement>('pattern-cat'),
+    patternIcon: $<HTMLImageElement>('pattern-icon'),
+    wLabel: $<HTMLSpanElement>('tile-w-label'),
+    hLabel: $<HTMLSpanElement>('tile-h-label'),
+    fitNote: $<HTMLParagraphElement>('fit-note'),
     rows: $<HTMLInputElement>('rows'),
     cols: $<HTMLInputElement>('cols'),
     size: $<HTMLParagraphElement>('size-readout'),
@@ -26,21 +35,32 @@ export function bindPanel(initial: TextureState, onChange: (s: TextureState) => 
     jointHex: $<HTMLInputElement>('joint-hex'),
   };
 
-  // Pattern list, grouped by category (empty categories hidden).
-  for (const cat of CATEGORIES) {
-    const items = PATTERNS.filter((p) => p.category === cat);
-    if (!items.length) continue;
-    const group = document.createElement('optgroup');
-    group.label = cat;
-    for (const p of items) group.append(new Option(p.name, p.id));
-    el.pattern.append(group);
-  }
+  const picker = new PatternPicker(el.patternBtn, (p: PatternDef) => {
+    // Patterns differ a lot (bricks vs hexagons), so start from the pattern's own sizes.
+    state = normalise({ ...state, patternId: p.id, ...p.defaults });
+    // Defaults assume a 10 mm joint; with another joint, settle on sizes that fit.
+    const rep = layout(state);
+    if (rep.adjusted) state = { ...state, tileW: rep.tileW, tileH: rep.tileH };
+    fitMessage = '';
+    writeInputs();
+    emit();
+  });
+
+  /** Shown after a size was changed to fit the pattern; cleared on the next edit. */
+  let fitMessage = '';
 
   const num = (input: HTMLInputElement) => parseFloat(input.value);
 
   /** Push state into every input. */
   function writeInputs() {
-    el.pattern.value = state.patternId;
+    const p = getPattern(state.patternId);
+    el.patternName.textContent = p.name;
+    el.patternCat.textContent = p.category;
+    el.patternIcon.src = patternIcon(p, 60);
+    picker.setCurrent(p.id);
+    const [wl, hl] = p.sizeLabels ?? ['Width', 'Height'];
+    el.wLabel.textContent = wl;
+    el.hLabel.textContent = hl;
     el.rows.value = String(state.rows);
     el.cols.value = String(state.cols);
     el.tileW.value = String(state.tileW);
@@ -48,7 +68,6 @@ export function bindPanel(initial: TextureState, onChange: (s: TextureState) => 
     el.jointSize.value = String(state.joint.size);
     setColor(el.matColor, el.matHex, state.material.color);
     setColor(el.jointColor, el.jointHex, state.joint.color);
-    const p = getPattern(state.patternId);
     el.rows.step = String(p.rowStep ?? 1);
     el.cols.step = String(p.colStep ?? 1);
   }
@@ -56,11 +75,19 @@ export function bindPanel(initial: TextureState, onChange: (s: TextureState) => 
   function emit() {
     const rep = layout(state);
     const p = getPattern(state.patternId);
+    const notes: string[] = [];
     const typedRows = num(el.rows);
-    const snapped = Number.isFinite(typedRows) && typedRows !== state.rows && p.rowStep;
-    el.size.textContent = `${Math.round(rep.width)} × ${Math.round(rep.height)} mm`;
-    if (snapped) el.size.textContent += ` · rows rounded to ${state.rows}`;
-    el.size.classList.toggle('is-warning', Boolean(snapped));
+    const typedCols = num(el.cols);
+    if (p.rowStep && Number.isFinite(typedRows) && typedRows !== state.rows) notes.push(`rows → ${state.rows}`);
+    if (p.colStep && Number.isFinite(typedCols) && typedCols !== state.cols) notes.push(`columns → ${state.cols}`);
+    el.size.textContent = [`${Math.round(rep.width)} × ${Math.round(rep.height)} mm`, ...notes].join(' · ');
+    el.size.classList.toggle('is-warning', notes.length > 0);
+
+    const fit = rep.adjusted
+      ? `${p.name} needs ${rep.tileW} × ${rep.tileH} mm to repeat evenly`
+      : fitMessage;
+    el.fitNote.textContent = fit;
+    el.fitNote.hidden = !fit;
     onChange(state);
   }
 
@@ -80,23 +107,22 @@ export function bindPanel(initial: TextureState, onChange: (s: TextureState) => 
   const numberInputs = [el.rows, el.cols, el.tileW, el.tileH, el.jointSize];
   for (const input of numberInputs) {
     input.addEventListener('input', () => {
+      fitMessage = '';
       state = readInputs();
       emit();
     });
     input.addEventListener('change', () => {
       state = readInputs();
+      // Commit sizes the pattern had to adjust, so what you see is what Save exports.
+      const rep = layout(state);
+      if (rep.adjusted) {
+        fitMessage = `Size set to ${rep.tileW} × ${rep.tileH} mm so ${getPattern(state.patternId).name} repeats evenly`;
+        state = { ...state, tileW: rep.tileW, tileH: rep.tileH };
+      }
       writeInputs();
       emit();
     });
   }
-
-  el.pattern.addEventListener('change', () => {
-    const p = getPattern(el.pattern.value);
-    // Keep the user's tile size; start rows/columns from the pattern's defaults.
-    state = normalise({ ...state, patternId: p.id, rows: p.defaults.rows, cols: p.defaults.cols });
-    writeInputs();
-    emit();
-  });
 
   bindColor(el.matColor, el.matHex, (c) => {
     state = { ...state, material: { ...state.material, color: c } };

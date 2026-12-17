@@ -23,9 +23,13 @@
         <!-- Pattern -->
         <section class="group">
           <h2 class="group__title">Pattern</h2>
-          <div class="field">
-            <select id="pattern" class="input" aria-label="Pattern"></select>
-          </div>
+          <button type="button" id="pattern-btn" class="input pattern-btn" aria-haspopup="dialog" aria-expanded="false">
+            <span class="pattern-btn__text">
+              <span id="pattern-name" class="pattern-btn__name"></span>
+              <span id="pattern-cat" class="pattern-btn__cat"></span>
+            </span>
+            <img id="pattern-icon" class="pattern-btn__icon" alt="" width="30" height="30" />
+          </button>
           <div class="pair">
             <label class="field">
               <span class="label">Rows</span>
@@ -55,20 +59,21 @@
           </div>
           <div class="pair">
             <label class="field">
-              <span class="label">Width</span>
+              <span class="label" id="tile-w-label">Width</span>
               <span class="unit-input">
                 <input id="tile-w" class="input input--num" type="number" min="5" max="5000" step="1" />
                 <span class="unit">mm</span>
               </span>
             </label>
             <label class="field">
-              <span class="label">Height</span>
+              <span class="label" id="tile-h-label">Height</span>
               <span class="unit-input">
                 <input id="tile-h" class="input input--num" type="number" min="5" max="5000" step="1" />
                 <span class="unit">mm</span>
               </span>
             </label>
           </div>
+          <p class="hint is-warning" id="fit-note" hidden></p>
         </section>
 
         <!-- Joints -->

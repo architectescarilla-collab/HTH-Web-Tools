@@ -4,6 +4,8 @@ export type Pt = [number, number];
 /** One brick / tile / paver: a closed polygon in millimetres. */
 export interface Tile {
   pts: Pt[];
+  /** Optional light/shadow, -1 (darkest) to 1 (lightest), e.g. the faces of Cubic. */
+  shade?: number;
 }
 
 export type PatternCategory =
@@ -49,13 +51,21 @@ export interface PatternDef {
   rowStep?: number;
   /** Columns must be a multiple of this. */
   colStep?: number;
-  /** Starting values when the pattern is picked. */
+  /** Labels for the Width / Height fields when they mean something else (e.g. Large / Small). */
+  sizeLabels?: [string, string];
+  /**
+   * Some patterns only repeat when the module sizes keep a whole-number ratio
+   * (e.g. basketweave: length = 2 × width). Given module w/h, return the nearest
+   * sizes that work. The app tells the user when it changes their numbers.
+   */
+  fit?(w: number, h: number): [number, number];
+  /** Starting values when the pattern is picked (tile face sizes, joint excluded). */
   defaults: { rows: number; cols: number; tileW: number; tileH: number };
   generate(input: PatternInput): PatternOutput;
 }
 
 /** Axis-aligned rectangle helper. */
-export function rect(x: number, y: number, w: number, h: number): Tile {
+export function rect(x: number, y: number, w: number, h: number, shade?: number): Tile {
   return {
     pts: [
       [x, y],
@@ -63,5 +73,6 @@ export function rect(x: number, y: number, w: number, h: number): Tile {
       [x + w, y + h],
       [x, y + h],
     ],
+    shade,
   };
 }

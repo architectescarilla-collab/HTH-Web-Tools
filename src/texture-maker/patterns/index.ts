@@ -1,9 +1,33 @@
 import type { PatternCategory, PatternDef } from './types';
 import { stack } from './brick-bond/stack';
-import { stretcher } from './brick-bond/stretcher';
+import { stretcher, thirdRunning, quarterRunning } from './brick-bond/running';
+import { flemish, english, common } from './brick-bond/headers';
+import { herringbone, doubleHerringbone, herringbone90 } from './parquetry/herringbone';
+import { chevron, basketweave } from './parquetry/chevron-basketweave';
+import { hopscotch, windmill } from './paving/paving';
+import { hexagonal, cubic, diamond, fishscale } from './geometric/geometric';
 
-/** Every pattern the app offers. Add a new one by importing it here. */
-export const PATTERNS: PatternDef[] = [stack, stretcher];
+/** Every pattern the app offers, in picker order. Add a new one by importing it here. */
+export const PATTERNS: PatternDef[] = [
+  stack,
+  stretcher,
+  thirdRunning,
+  quarterRunning,
+  flemish,
+  english,
+  common,
+  herringbone,
+  doubleHerringbone,
+  herringbone90,
+  chevron,
+  basketweave,
+  hopscotch,
+  windmill,
+  hexagonal,
+  cubic,
+  diamond,
+  fishscale,
+];
 
 export const CATEGORIES: PatternCategory[] = [
   'Brick Bond',
