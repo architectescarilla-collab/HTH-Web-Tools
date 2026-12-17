@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Texture Maker · HTH Web Tools</title>
+    <link rel="stylesheet" href="/src/shared/brand.css" />
+    <link rel="stylesheet" href="/src/texture-maker/style.css" />
+  </head>
+  <body>
+    <canvas id="stage" aria-label="Texture preview"></canvas>
+
+    <aside class="panel" id="panel">
+      <header class="panel__head">
+        <a href="/" class="panel__logo" title="HTH Web Tools">
+          <img src="/hth-logo.svg" alt="Harry the Hirer" width="72" height="28" />
+        </a>
+        <span class="panel__title">Texture Maker</span>
+      </header>
+
+      <div class="panel__body">
+        <!-- Pattern -->
+        <section class="group">
+          <h2 class="group__title">Pattern</h2>
+          <div class="field">
+            <select id="pattern" class="input" aria-label="Pattern"></select>
+          </div>
+          <div class="pair">
+            <label class="field">
+              <span class="label">Rows</span>
+              <input id="rows" class="input input--num" type="number" min="1" max="100" step="1" />
+            </label>
+            <label class="field">
+              <span class="label">Columns</span>
+              <input id="cols" class="input input--num" type="number" min="1" max="100" step="1" />
+            </label>
+          </div>
+          <p class="hint" id="size-readout"></p>
+        </section>
+
+        <!-- Material -->
+        <section class="group">
+          <h2 class="group__title">Material</h2>
+          <div class="segmented" role="tablist" aria-label="Material type">
+            <button type="button" class="segmented__btn is-active" data-material="solid" role="tab" aria-selected="true">Solid</button>
+            <button type="button" class="segmented__btn" data-material="upload" role="tab" aria-selected="false" disabled title="Coming in the next phase">Upload</button>
+          </div>
+          <div class="field">
+            <span class="label">Colour</span>
+            <div class="color">
+              <input id="material-color" type="color" class="color__swatch" aria-label="Material colour" />
+              <input id="material-hex" class="input color__hex" type="text" maxlength="7" spellcheck="false" aria-label="Material colour hex" />
+            </div>
+          </div>
+          <div class="pair">
+            <label class="field">
+              <span class="label">Width</span>
+              <span class="unit-input">
+                <input id="tile-w" class="input input--num" type="number" min="5" max="5000" step="1" />
+                <span class="unit">mm</span>
+              </span>
+            </label>
+            <label class="field">
+              <span class="label">Height</span>
+              <span class="unit-input">
+                <input id="tile-h" class="input input--num" type="number" min="5" max="5000" step="1" />
+                <span class="unit">mm</span>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Joints -->
+        <section class="group">
+          <h2 class="group__title">Joints</h2>
+          <div class="pair">
+            <label class="field">
+              <span class="label">Size</span>
+              <span class="unit-input">
+                <input id="joint-size" class="input input--num" type="number" min="0" max="50" step="1" />
+                <span class="unit">mm</span>
+              </span>
+            </label>
+            <div class="field">
+              <span class="label">Colour</span>
+              <div class="color">
+                <input id="joint-color" type="color" class="color__swatch" aria-label="Joint colour" />
+                <input id="joint-hex" class="input color__hex" type="text" maxlength="7" spellcheck="false" aria-label="Joint colour hex" />
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <script type="module" src="/src/texture-maker/main.ts"></script>
+  </body>
+</html>

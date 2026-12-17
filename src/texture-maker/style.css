@@ -1,0 +1,227 @@
+body {
+  overflow: hidden;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  background: var(--hth-pearl);
+}
+
+/* ---------- Panel ---------- */
+.panel {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  bottom: 20px;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  background: var(--hth-white);
+  border-radius: 14px;
+  box-shadow: 0 8px 32px rgba(43, 42, 42, 0.18);
+  overflow: hidden;
+}
+
+.panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--hth-pearl);
+}
+.panel__logo {
+  display: flex;
+}
+.panel__title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--hth-black);
+}
+
+.panel__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 20px 20px;
+}
+
+/* ---------- Groups ---------- */
+.group {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--hth-pearl);
+  display: grid;
+  gap: 12px;
+}
+.group:last-child {
+  border-bottom: 0;
+}
+.group__title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.hint {
+  margin: -2px 0 0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--hth-stone);
+}
+.hint.is-warning {
+  color: var(--hth-blue);
+}
+
+/* ---------- Inputs ---------- */
+.input {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--hth-mist);
+  font: inherit;
+  font-size: 15px;
+  color: var(--hth-black);
+  outline: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+.input:hover {
+  background: var(--hth-pearl);
+}
+.input:focus {
+  border-color: var(--hth-blue);
+  background: var(--hth-white);
+}
+select.input {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%232b2a2a' stroke-width='1.6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+.input--num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.input--num::-webkit-inner-spin-button {
+  opacity: 0.4;
+}
+
+.unit-input {
+  position: relative;
+  display: block;
+}
+.unit-input .input {
+  padding-right: 38px;
+  -moz-appearance: textfield;
+}
+/* No spinner arrows next to the "mm" unit: they crowd the value. */
+.unit-input .input::-webkit-inner-spin-button,
+.unit-input .input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.unit {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+  color: var(--hth-stone);
+  pointer-events: none;
+}
+
+/* ---------- Colour ---------- */
+.color {
+  display: flex;
+  gap: 8px;
+}
+.color__swatch {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--hth-pearl);
+  border-radius: var(--radius-sm);
+  background: none;
+  cursor: pointer;
+}
+.color__swatch::-webkit-color-swatch-wrapper {
+  padding: 3px;
+}
+.color__swatch::-webkit-color-swatch {
+  border: 0;
+  border-radius: 4px;
+}
+.color__swatch::-moz-color-swatch {
+  border: 0;
+  border-radius: 4px;
+}
+.color__hex {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: 14px;
+  text-transform: uppercase;
+  min-width: 0;
+}
+
+/* ---------- Segmented control ---------- */
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--hth-mist);
+}
+.segmented__btn {
+  height: 34px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--hth-slate);
+  cursor: pointer;
+}
+.segmented__btn.is-active {
+  background: var(--hth-black);
+  color: var(--hth-white);
+}
+.segmented__btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* ---------- Small screens: panel becomes a bottom sheet ---------- */
+@media (max-width: 640px) {
+  .panel {
+    top: auto;
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    width: auto;
+    max-height: 55vh;
+  }
+}

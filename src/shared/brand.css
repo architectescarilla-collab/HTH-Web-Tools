@@ -1,0 +1,77 @@
+/* HTH brand tokens, taken from harrythehirer.com.au.
+   Museo Sans is used when installed; otherwise the system UI font. */
+:root {
+  --hth-blue: #005cff;
+  --hth-blue-light: #bfd6ff;
+  --hth-blue-lightest: #e5eeff;
+  --hth-black: #2b2a2a;
+  --hth-slate: #595959;
+  --hth-stone: #949494;
+  --hth-grey: #bdbdbd;
+  --hth-pearl: #e8e9eb;
+  --hth-mist: #f4f4f4;
+  --hth-white: #ffffff;
+
+  --font: 'Museo Sans', 'MuseoSans', museo-sans, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  font-family: var(--font);
+  font-weight: 400;
+  color: var(--hth-black);
+  background: var(--hth-mist);
+  -webkit-font-smoothing: antialiased;
+}
+
+.label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--hth-slate);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 20px;
+  border: 1px solid var(--hth-black);
+  border-radius: var(--radius-sm);
+  background: var(--hth-black);
+  color: var(--hth-white);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.15s, color 0.15s;
+}
+.btn:hover {
+  background: var(--hth-white);
+  color: var(--hth-black);
+}
+.btn--blue {
+  background: var(--hth-blue);
+  border-color: var(--hth-blue);
+}
+.btn--blue:hover {
+  background: var(--hth-black);
+  border-color: var(--hth-black);
+  color: var(--hth-white);
+}
