@@ -1,7 +1,8 @@
 import { getPattern } from '../patterns';
 import type { PatternDef } from '../patterns/types';
 import { layout } from '../render/texture';
-import { normalise, type TextureState } from '../state';
+import { NO_TINT, normalise, type TextureState } from '../state';
+import { AdjustmentsPopover, adjustSummary } from './adjustments';
 import { patternIcon } from './icons';
 import { bindMaterial } from './material';
 import { PatternPicker } from './picker';
@@ -34,6 +35,11 @@ export function bindPanel(initial: TextureState, onChange: (s: TextureState) => 
     jointSize: $<HTMLInputElement>('joint-size'),
     jointColor: $<HTMLInputElement>('joint-color'),
     jointHex: $<HTMLInputElement>('joint-hex'),
+    adjustBtn: $<HTMLButtonElement>('adjust-btn'),
+    adjustSummary: $<HTMLSpanElement>('adjust-summary'),
+    tintColor: $<HTMLInputElement>('tint-color'),
+    tintHex: $<HTMLInputElement>('tint-hex'),
+    tintReset: $<HTMLButtonElement>('tint-reset'),
   };
 
   const picker = new PatternPicker(el.patternBtn, (p: PatternDef) => {
@@ -57,6 +63,23 @@ export function bindPanel(initial: TextureState, onChange: (s: TextureState) => 
     },
   });
 
+  const adjustments = new AdjustmentsPopover(el.adjustBtn, {
+    get: () => state,
+    set(next) {
+      state = normalise(next);
+      adjustments.sync();
+      writeAdjustSummary();
+      emit();
+    },
+  });
+
+  function writeAdjustSummary() {
+    const text = adjustSummary(state.adjust);
+    el.adjustSummary.textContent = text;
+    el.adjustBtn.title = text;
+    el.adjustBtn.classList.toggle('is-set', text !== 'None');
+  }
+
   /** Shown after a size was changed to fit the pattern; cleared on the next edit. */
   let fitMessage = '';
 
@@ -79,6 +102,10 @@ export function bindPanel(initial: TextureState, onChange: (s: TextureState) => 
     el.jointSize.value = String(state.joint.size);
     setColor(el.matColor, el.matHex, state.material.color);
     setColor(el.jointColor, el.jointHex, state.joint.color);
+    setColor(el.tintColor, el.tintHex, state.tint);
+    el.tintReset.disabled = state.tint === NO_TINT;
+    writeAdjustSummary();
+    adjustments.sync();
     el.rows.step = String(p.rowStep ?? 1);
     el.cols.step = String(p.colStep ?? 1);
     material.sync();
@@ -142,6 +169,16 @@ export function bindPanel(initial: TextureState, onChange: (s: TextureState) => 
   });
   bindColor(el.jointColor, el.jointHex, (c) => {
     state = { ...state, joint: { ...state.joint, color: c } };
+    emit();
+  });
+  bindColor(el.tintColor, el.tintHex, (c) => {
+    state = { ...state, tint: c };
+    el.tintReset.disabled = c === NO_TINT;
+    emit();
+  });
+  el.tintReset.addEventListener('click', () => {
+    state = { ...state, tint: NO_TINT };
+    writeInputs();
     emit();
   });
 

@@ -1,6 +1,6 @@
 import type { PatternDef } from '../patterns/types';
 import { layout, renderTexture } from '../render/texture';
-import type { TextureState } from '../state';
+import { NO_ADJUSTMENTS, NO_TINT, type TextureState } from '../state';
 
 const cache = new Map<string, string>();
 
@@ -24,6 +24,8 @@ export function patternIcon(p: PatternDef, px = 112): string {
     tileH: d.tileH,
     material: { kind: 'solid', color: '#f4f4f4', image: null },
     joint: { size: view / 40, color: '#2b2a2a' },
+    adjust: { ...NO_ADJUSTMENTS },
+    tint: NO_TINT,
     seed: 1,
   };
   const rep = layout(state);

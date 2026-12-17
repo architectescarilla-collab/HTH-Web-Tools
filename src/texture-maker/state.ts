@@ -29,9 +29,32 @@ export interface TextureState {
   tileH: number;
   material: Material;
   joint: { size: number; color: string };
+  /** Colour adjustments for the tile faces (joints are left alone). */
+  adjust: Adjustments;
+  /** Multiplied over the tile faces; white means no tint. */
+  tint: string;
   /** Random seed for per-tile image offsets; Shuffle picks a new one. */
   seed: number;
 }
+
+export interface Adjustments {
+  /** −100 to 100; 0 = unchanged. */
+  brightness: number;
+  contrast: number;
+  /** Degrees, −180 to 180. */
+  hue: number;
+  saturation: number;
+  invert: boolean;
+}
+
+export const NO_ADJUSTMENTS: Adjustments = {
+  brightness: 0,
+  contrast: 0,
+  hue: 0,
+  saturation: 0,
+  invert: false,
+};
+export const NO_TINT = '#ffffff';
 
 const STORAGE_KEY = 'hth-texture-maker:last';
 
@@ -40,6 +63,8 @@ export const LIMITS = {
   tile: { min: 5, max: 5000 },
   joint: { min: 0, max: 50 },
   imageWidth: { min: 10, max: 20000 },
+  percent: { min: -100, max: 100 },
+  hue: { min: -180, max: 180 },
 };
 
 export function defaultState(): TextureState {
@@ -52,6 +77,8 @@ export function defaultState(): TextureState {
     tileH: p.defaults.tileH,
     material: { kind: 'solid', color: '#b4593c', image: null },
     joint: { size: 10, color: '#d9d4cc' },
+    adjust: { ...NO_ADJUSTMENTS },
+    tint: NO_TINT,
     seed: 1,
   };
 }
@@ -77,6 +104,14 @@ export function normalise(s: TextureState): TextureState {
         widthMm: clamp(s.material.image.widthMm, LIMITS.imageWidth.min, LIMITS.imageWidth.max),
       },
     },
+    adjust: {
+      brightness: clamp(s.adjust.brightness, LIMITS.percent.min, LIMITS.percent.max),
+      contrast: clamp(s.adjust.contrast, LIMITS.percent.min, LIMITS.percent.max),
+      hue: clamp(s.adjust.hue, LIMITS.hue.min, LIMITS.hue.max),
+      saturation: clamp(s.adjust.saturation, LIMITS.percent.min, LIMITS.percent.max),
+      invert: Boolean(s.adjust.invert),
+    },
+    tint: /^#[0-9a-f]{6}$/i.test(s.tint) ? s.tint.toLowerCase() : NO_TINT,
     seed: Number.isFinite(s.seed) ? s.seed : 1,
   };
 }
@@ -87,8 +122,13 @@ export function loadState(): TextureState {
     if (raw) {
       const d = defaultState();
       const saved = JSON.parse(raw);
-      // Older saves (Phase 1–2) have no `image` on the material.
-      return normalise({ ...d, ...saved, material: { ...d.material, ...saved.material } });
+      // Older saves may lack newer fields (material.image, adjust): fill from defaults.
+      return normalise({
+        ...d,
+        ...saved,
+        material: { ...d.material, ...saved.material },
+        adjust: { ...d.adjust, ...saved.adjust },
+      });
     }
   } catch {
     /* ignore a corrupt or blocked store */

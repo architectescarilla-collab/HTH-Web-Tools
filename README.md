@@ -5,7 +5,7 @@ Internal browser tools for the Harry the Hirer design team. It's a static site b
 
 | Tool | Path | Status |
 |---|---|---|
-| Texture Maker | `/texture-maker/` | Phase 3: 18 patterns, searchable picker, solid colour or uploaded image, tile size, rows and columns, joints |
+| Texture Maker | `/texture-maker/` | Phase 4: 18 patterns, searchable picker, solid colour or uploaded image, tile size, rows and columns, joints, adjustments and tint |
 
 ## Run locally
 
@@ -39,11 +39,13 @@ src/texture-maker/
     index.ts                    Pattern list
   render/texture.ts             Draws one seamless repeat to a canvas
   render/preview.ts             Tiles the repeat across the screen
+  render/color.ts               Brightness, contrast, hue, saturation, invert and tint
   render/frame.ts               Each tile's direction and size (so the image follows the plank), seeded randomness
   ui/panel.ts                   Side panel controls
   ui/picker.ts                  Choose Pattern pop-over (category, search)
   ui/icons.ts                   Pattern icons, drawn by the real pattern engine
   ui/material.ts                Solid / Upload switch, drop zone, image layout, Shuffle
+  ui/adjustments.ts             Adjustments pop-over
 ```
 
 ### Uploaded images
@@ -57,6 +59,14 @@ reload, and anything over 4096 px is scaled down in memory. There are two layout
 
 **Shuffle** changes the random seed. Every wrapped copy of a tile uses the same offsets, so the
 texture stays seamless.
+
+### Adjustments and tint
+
+These apply to the tile faces only; joints keep their colour. The order is brightness →
+contrast → hue → saturation → invert → tint (multiply), clamped after each step like CSS
+filters, and results match the browser's own filters to within 3 colour levels. For a solid
+colour only the one colour is adjusted. For an image, the tile faces are drawn on their own
+layer and adjusted pixel by pixel: about 36 ms for a preview frame and about 0.4 s for 4096 px.
 
 ### Adding a pattern
 

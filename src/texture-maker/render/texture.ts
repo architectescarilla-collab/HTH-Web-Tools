@@ -2,7 +2,11 @@ import { getPattern } from '../patterns';
 import type { PatternOutput, Tile } from '../patterns/types';
 import { getMaterialImage, type MaterialImage } from '../material-image';
 import type { TextureState } from '../state';
+import { adjustHex, applyColorOp, colorOp } from './color';
 import { tileFrame, tileRandom } from './frame';
+
+/** Scratch canvas for image tile faces that need colour adjusting (reused between draws). */
+let facesCanvas: HTMLCanvasElement | null = null;
 
 export interface Layout extends PatternOutput {
   /** Tile face sizes actually used, after the pattern's fit rule (mm). */
@@ -56,33 +60,58 @@ export function renderTexture(
 
   const j = s.joint.size;
   const img = s.material.kind === 'upload' && s.material.image ? getMaterialImage() : null;
-  const imgPattern = img ? ctx.createPattern(img.bitmap, 'repeat') : null;
+
+  // Adjustments and tint apply to the tile faces only, never the joints.
+  // A solid colour is adjusted directly; an image is adjusted pixel by pixel
+  // on a separate layer, then laid onto the joints.
+  const op = colorOp(s.adjust, s.tint);
+  const solid = adjustHex(s.material.color, op);
 
   // With no joint, fill the gaps behind tiles with the tile colour so
   // anti-aliased edges don't show a hairline.
-  ctx.fillStyle = j > 0 ? s.joint.color : img ? averageColor(img) : s.material.color;
+  const behind = img ? adjustHex(averageColor(img), op) : solid;
+  ctx.fillStyle = j > 0 ? s.joint.color : behind;
   ctx.fillRect(0, 0, rep.width, rep.height);
+
+  let fctx = ctx;
+  const layered = Boolean(img && op);
+  if (layered) {
+    facesCanvas ??= document.createElement('canvas');
+    facesCanvas.width = out.width;
+    facesCanvas.height = out.height;
+    fctx = facesCanvas.getContext('2d', { willReadFrequently: true })!;
+    fctx.setTransform(ctx.getTransform());
+  }
+  const imgPattern = img ? fctx.createPattern(img.bitmap, 'repeat') : null;
 
   const copies = wrappedCopies(rep, j / 2 + 1);
 
   // 1. Tile faces, then any light/shadow a pattern asks for (e.g. Cubic).
   for (const { tile, index, dx, dy } of copies) {
-    tracePath(ctx, tile, dx, dy);
+    tracePath(fctx, tile, dx, dy);
     if (img && imgPattern) {
       // Every copy of a tile uses the same offsets (keyed by tile index),
       // so tiles that wrap across the repeat edge stay continuous.
       imgPattern.setTransform(imageTransform(img, s, tile, index, dx, dy));
-      ctx.fillStyle = imgPattern;
+      fctx.fillStyle = imgPattern;
     } else {
-      ctx.fillStyle = s.material.color;
+      fctx.fillStyle = solid;
     }
-    ctx.fill();
+    fctx.fill();
     if (tile.shade) {
-      ctx.fillStyle = tile.shade > 0
+      fctx.fillStyle = tile.shade > 0
         ? `rgba(255,255,255,${tile.shade})`
         : `rgba(0,0,0,${-tile.shade})`;
-      ctx.fill();
+      fctx.fill();
     }
+  }
+
+  if (layered && facesCanvas && op) {
+    applyColorOp(facesCanvas, op);
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(facesCanvas, 0, 0);
+    ctx.restore();
   }
 
   // 2. Joints: a stroke centred on every tile edge. Neighbouring tiles each
@@ -144,7 +173,7 @@ function averageColor(img: MaterialImage): string {
   const ctx = c.getContext('2d')!;
   ctx.drawImage(img.bitmap, 0, 0, 1, 1);
   const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
-  const css = `rgb(${r},${g},${b})`;
+  const css = '#' + [r, g, b].map((v) => v.toString(16).padStart(2, '0')).join('');
   averages.set(img.bitmap, css);
   return css;
 }
