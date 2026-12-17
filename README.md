@@ -6,8 +6,8 @@ Internal browser tools for the Harry the Hirer design team. It's a static site b
 | Tool | Path | Status |
 |---|---|---|
 | Texture Maker | `/texture-maker/` | v1 complete: 3D sphere / plane preview, None + 18 patterns, solid colour or uploaded image, tile size, rows and columns, joints, adjustments and tint, PNG/JPG export, settings files |
+| Revit Material Library | none yet | Placeholder card: planned |
 | Material Tracker | none yet | Placeholder card: under development |
-| HTH Tool 3 | none yet | Empty placeholder card |
 
 ## Run locally
 
