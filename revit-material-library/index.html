@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Revit Material Library · HTH Web Tools</title>
+    <link rel="stylesheet" href="/src/shared/brand.css" />
+    <link rel="stylesheet" href="/src/texture-maker/style.css" />
+    <link rel="stylesheet" href="/src/revit-material-library/style.css" />
+  </head>
+  <body class="library">
+    <aside class="panel" id="panel">
+      <header class="panel__head">
+        <a href="/" class="panel__logo" title="HTH Web Tools">
+          <img src="/hth-logo.svg" alt="Harry the Hirer" width="72" height="28" />
+        </a>
+        <span class="panel__title">Revit Material Library</span>
+      </header>
+
+      <div class="panel__body">
+        <section class="group">
+          <h2 class="group__title">Search</h2>
+          <input id="search" class="input" type="search" placeholder="Name, brand, colour…" aria-label="Search materials" />
+          <div class="chips" id="tag-chips"></div>
+        </section>
+
+        <section class="group">
+          <div class="group__row">
+            <h2 class="group__title">Category</h2>
+          </div>
+          <div class="chips" id="category-chips"></div>
+        </section>
+
+        <section class="group">
+          <h2 class="group__title">Colour</h2>
+          <div class="swatches" id="colour-swatches"></div>
+        </section>
+
+        <section class="group">
+          <h2 class="group__title">Brand &amp; Finish</h2>
+          <label class="field">
+            <span class="label">Brand</span>
+            <select id="brand" class="input"></select>
+          </label>
+          <label class="field">
+            <span class="label">Finish</span>
+            <select id="finish" class="input"></select>
+          </label>
+        </section>
+
+        <section class="group">
+          <h2 class="group__title">Texture maps</h2>
+          <div class="segmented segmented--small" role="radiogroup" aria-label="Texture maps">
+            <button type="button" class="segmented__btn" data-maps="all" role="radio">All</button>
+            <button type="button" class="segmented__btn" data-maps="yes" role="radio">With maps</button>
+            <button type="button" class="segmented__btn" data-maps="no" role="radio">Colour only</button>
+          </div>
+        </section>
+
+        <section class="group">
+          <h2 class="group__title">Display &amp; Sort</h2>
+          <label class="field">
+            <span class="label">Sort by</span>
+            <select id="sort" class="input">
+              <option value="name">Name (A–Z)</option>
+              <option value="category">Category</option>
+              <option value="used">Most used in families</option>
+              <option value="colour">Colour</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="label">Thumbnail size</span>
+            <input id="thumb-size" class="slider__range" type="range" min="110" max="260" step="10" />
+          </label>
+        </section>
+      </div>
+
+      <footer class="panel__foot">
+        <button type="button" class="btn btn--outline panel__reset" id="reset">Reset filters</button>
+      </footer>
+    </aside>
+
+    <main class="results" id="results">
+      <header class="results__head">
+        <p class="results__count" id="count">Loading materials…</p>
+        <div class="results__active" id="active-filters"></div>
+      </header>
+      <div class="grid" id="grid" role="list"></div>
+      <p class="results__empty" id="empty" hidden>No materials match these filters.</p>
+    </main>
+
+    <div class="detail" id="detail" hidden role="dialog" aria-modal="true" aria-labelledby="detail-name"></div>
+
+    <script type="module" src="/src/revit-material-library/main.ts"></script>
+  </body>
+</html>

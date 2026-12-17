@@ -6,7 +6,7 @@ Internal browser tools for the Harry the Hirer design team. It's a static site b
 | Tool | Path | Status |
 |---|---|---|
 | Texture Maker | `/texture-maker/` | v1 complete: 3D sphere / plane preview, None + 18 patterns, solid colour or uploaded image, tile size, rows and columns, joints, adjustments and tint, PNG/JPG export, settings files |
-| Revit Material Library | none yet | Placeholder card: planned |
+| Revit Material Library | `/revit-material-library/` | 828 HTH materials, filters, 3D sphere / plane view, map downloads, Open in Texture Maker |
 | Material Tracker | none yet | Placeholder card: under development |
 
 ## Run locally
@@ -106,3 +106,51 @@ For motifs that repeat on a slanted lattice, such as herringbone and hopscotch, 
 `latticeFill(motif, t1, t2, width, height)` from `geometry.ts`.
 
 To add another tool, create `<tool>/index.html` and add it to `vite.config.ts`.
+
+## Revit Material Library
+
+### Where the files live
+
+| What | Where | Committed to GitHub? |
+|---|---|---|
+| Master texture maps (what Revit uses) | `HTH\_BIM\Textures` (the synced folder) | No |
+| Material list (`materials.json`) | `public/revit-material-library/` | **Yes** |
+| Sphere thumbnails (~10 KB each) and 1024 px previews | `public/revit-material-library/assets/` | **Yes**: served by the website |
+| Original maps for **downloading** | Cloudflare R2 bucket `hth-material-library`, under `maps/` | No |
+
+R2 is only used when someone clicks **Download**. Browsing, thumbnails and the 3D / plane views all
+load from the website itself, so R2 stays far inside its free allowance (about 1 GB stored, and one
+read per download).
+
+### Updating the library
+
+1. Add or replace maps in `HTH\_BIM\Textures`, and update the Material Audit data if materials changed.
+2. Build the list, thumbnails and previews. Only new or changed files are re-made; add `--force`
+   to redo everything.
+   ```powershell
+   python -I scripts/build_revit_library.py --audit "..\Material Audit\_data" --textures "..\..\..\_BIM\Textures"
+   ```
+3. Upload the originals to R2, which only sends changed files:
+   ```powershell
+   powershell -File scripts/sync-r2.ps1
+   ```
+4. Commit `public/revit-material-library/` and push. Vercel redeploys, and file links get a new
+   version tag so nobody sees stale cached files.
+
+### Cloudflare R2: one-time setup (needs your Cloudflare login)
+
+1. In the Cloudflare dashboard, go to **Storage & databases → R2 Object Storage → Create bucket**
+   and name it `hth-material-library`.
+2. In the bucket's **Settings → Public access**, enable the **r2.dev** public URL (or connect a
+   custom domain). Copy the URL.
+3. Under **R2 → Manage API tokens**, create a token with *Object Read & Write* on this bucket. Then run
+   `rclone config` and add an `s3` remote named `r2` (provider *Cloudflare*, with your token's
+   access key, secret and account endpoint). The keys stay in rclone's config on your PC and never
+   go in this repo.
+4. In Vercel, go to **Settings → Environment Variables** and set `VITE_LIBRARY_DOWNLOADS` to the
+   bucket's public URL (no trailing slash). Then redeploy.
+
+No CORS rule is needed: the site never reads pixels from R2, it only links to the files.
+
+Locally, `npm run dev` serves downloads straight from `HTH\_BIM\Textures`, so R2 isn't needed to
+work on the site.
