@@ -6,6 +6,8 @@
 
 export interface MaterialImage {
   bitmap: ImageBitmap;
+  /** The original file, kept so a settings file can carry the image. */
+  file: Blob;
   name: string;
   /** Pixel size of `bitmap` (may be smaller than the original file). */
   width: number;
@@ -55,7 +57,7 @@ export async function decodeImage(file: Blob, name: string): Promise<MaterialIma
     });
     full.close();
   }
-  return { bitmap, name, width: bitmap.width, height: bitmap.height, originalWidth: ow, originalHeight: oh };
+  return { bitmap, file, name, width: bitmap.width, height: bitmap.height, originalWidth: ow, originalHeight: oh };
 }
 
 // ---------- IndexedDB persistence ----------

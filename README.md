@@ -5,7 +5,7 @@ Internal browser tools for the Harry the Hirer design team. It's a static site b
 
 | Tool | Path | Status |
 |---|---|---|
-| Texture Maker | `/texture-maker/` | Phase 4: 18 patterns, searchable picker, solid colour or uploaded image, tile size, rows and columns, joints, adjustments and tint |
+| Texture Maker | `/texture-maker/` | v1 complete: 18 patterns, solid colour or uploaded image, tile size, rows and columns, joints, adjustments and tint, PNG/JPG export, settings files |
 
 ## Run locally
 
@@ -32,6 +32,7 @@ src/shared/brand.css            HTH colours, font and buttons
 src/texture-maker/
   main.ts                       Entry: connects the panel and the preview
   state.ts                      Settings, limits, autosave
+  export.ts                     Image export, file naming, settings files
   material-image.ts             Uploaded image: decoding, and storage in this browser (IndexedDB)
   patterns/                     One file per pattern, grouped by category
     types.ts                    Pattern contract (see below)
@@ -46,6 +47,8 @@ src/texture-maker/
   ui/icons.ts                   Pattern icons, drawn by the real pattern engine
   ui/material.ts                Solid / Upload switch, drop zone, image layout, Shuffle
   ui/adjustments.ts             Adjustments pop-over
+  ui/save.ts                    Save pop-over (download, Revit size, settings)
+  ui/popover.ts                 Shared pop-over open/close behaviour
 ```
 
 ### Uploaded images
@@ -67,6 +70,16 @@ contrast → hue → saturation → invert → tint (multiply), clamped after ea
 filters, and results match the browser's own filters to within 3 colour levels. For a solid
 colour only the one colour is adjusted. For an image, the tile faces are drawn on their own
 layer and adjusted pixel by pixel: about 36 ms for a preview frame and about 0.4 s for 4096 px.
+
+### Saving
+
+- **Download** renders one seamless repeat as a PNG or JPG, 1024 to 8192 px wide or a custom
+  width. Neither side goes over 8192 px. The file name carries the real size, e.g.
+  `HTH_herringbone_400x100mm_repeat-1244.5x1159.6mm.png`.
+- **Revit:** enter the repeat size (shown in the Save pop-over, with a Copy button) as the
+  image's Width and Height in the Revit material, so one repeat is drawn at real size.
+- **Settings files** (`*.hth-texture.json`) store every setting, plus any uploaded image as an
+  embedded data URL, so the file can be opened on another computer with **Open…**.
 
 ### Adding a pattern
 

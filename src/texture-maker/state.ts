@@ -116,20 +116,25 @@ export function normalise(s: TextureState): TextureState {
   };
 }
 
+/**
+ * Turn saved settings (from this browser or a settings file) back into a valid state.
+ * Older saves may lack newer fields (material.image, adjust): they're filled from defaults.
+ */
+export function fromSaved(saved: Partial<TextureState>): TextureState {
+  const d = defaultState();
+  return normalise({
+    ...d,
+    ...saved,
+    material: { ...d.material, ...saved.material },
+    joint: { ...d.joint, ...saved.joint },
+    adjust: { ...d.adjust, ...saved.adjust },
+  });
+}
+
 export function loadState(): TextureState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const d = defaultState();
-      const saved = JSON.parse(raw);
-      // Older saves may lack newer fields (material.image, adjust): fill from defaults.
-      return normalise({
-        ...d,
-        ...saved,
-        material: { ...d.material, ...saved.material },
-        adjust: { ...d.adjust, ...saved.adjust },
-      });
-    }
+    if (raw) return fromSaved(JSON.parse(raw));
   } catch {
     /* ignore a corrupt or blocked store */
   }

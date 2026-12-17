@@ -39,6 +39,18 @@ const round2 = (v: number) => Math.round(v * 100) / 100;
 export const MAX_PX = 8192;
 
 /**
+ * Pixel size of a render `pxW` wide: height follows the repeat's shape,
+ * and neither side may pass MAX_PX.
+ */
+export function outputSize(s: TextureState, pxW: number, rep: Layout = layout(s)) {
+  const scale = Math.min(pxW / rep.width, MAX_PX / rep.width, MAX_PX / rep.height);
+  return {
+    width: Math.max(1, Math.round(rep.width * scale)),
+    height: Math.max(1, Math.round(rep.height * scale)),
+  };
+}
+
+/**
  * Draw one seamless repeat onto a canvas, `pxW` pixels wide.
  * Height follows the repeat's aspect ratio.
  */
@@ -48,9 +60,9 @@ export function renderTexture(
   out: HTMLCanvasElement = document.createElement('canvas'),
 ): HTMLCanvasElement {
   const rep = layout(s);
-  const scale = Math.min(pxW / rep.width, MAX_PX / rep.width, MAX_PX / rep.height);
-  out.width = Math.max(1, Math.round(rep.width * scale));
-  out.height = Math.max(1, Math.round(rep.height * scale));
+  const size = outputSize(s, pxW, rep);
+  out.width = size.width;
+  out.height = size.height;
 
   const ctx = out.getContext('2d')!;
   ctx.setTransform(1, 0, 0, 1, 0, 0);

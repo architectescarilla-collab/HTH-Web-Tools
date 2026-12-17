@@ -51,6 +51,69 @@ body {
   padding: 4px 20px 20px;
 }
 
+.panel__foot {
+  padding: 14px 20px 18px;
+  border-top: 1px solid var(--hth-pearl);
+}
+.panel__save {
+  width: 100%;
+  height: 46px;
+}
+.panel__save[aria-expanded='true'] {
+  background: var(--hth-black);
+  border-color: var(--hth-black);
+}
+
+/* ---------- Save pop-over ---------- */
+.popover--save {
+  width: 320px;
+}
+.popover--save .btn--blue {
+  width: 100%;
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.btn--outline {
+  background: var(--hth-white);
+  color: var(--hth-black);
+  height: 38px;
+  padding: 0 14px;
+  font-size: 12px;
+}
+.btn--outline:hover {
+  background: var(--hth-black);
+  color: var(--hth-white);
+}
+.revit {
+  display: grid;
+  gap: 6px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--hth-blue-lightest);
+}
+.revit__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.revit__value {
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.settings-row {
+  display: flex;
+  gap: 8px;
+}
+.popover__rule {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--hth-pearl);
+}
+
 /* ---------- Groups ---------- */
 .group {
   padding: 18px 0;

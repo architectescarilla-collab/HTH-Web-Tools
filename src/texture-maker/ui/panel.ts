@@ -119,7 +119,8 @@ export function bindPanel(initial: TextureState, onChange: (s: TextureState) => 
     const typedCols = num(el.cols);
     if (p.rowStep && Number.isFinite(typedRows) && typedRows !== state.rows) notes.push(`rows → ${state.rows}`);
     if (p.colStep && Number.isFinite(typedCols) && typedCols !== state.cols) notes.push(`columns → ${state.cols}`);
-    el.size.textContent = [`${Math.round(rep.width)} × ${Math.round(rep.height)} mm`, ...notes].join(' · ');
+    const mm1 = (v: number) => Math.round(v * 10) / 10; // same rounding as Save / Revit size
+    el.size.textContent = [`${mm1(rep.width)} × ${mm1(rep.height)} mm`, ...notes].join(' · ');
     el.size.classList.toggle('is-warning', notes.length > 0);
 
     const fit = rep.adjusted
@@ -188,6 +189,13 @@ export function bindPanel(initial: TextureState, onChange: (s: TextureState) => 
   return {
     /** Redraw the panel and preview, e.g. after the saved image finishes loading. */
     refresh() {
+      writeInputs();
+      emit();
+    },
+    /** Replace all settings (e.g. from an opened settings file). */
+    load(next: TextureState) {
+      state = normalise(next);
+      fitMessage = '';
       writeInputs();
       emit();
     },
