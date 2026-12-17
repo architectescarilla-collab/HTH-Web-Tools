@@ -2,10 +2,13 @@ body {
   overflow: hidden;
 }
 
+/* The preview gets its own area to the right of the panel (panel 300 px,
+   20 px margins), so the texture never runs underneath it. */
 #stage {
   position: fixed;
-  inset: 0;
-  width: 100vw;
+  top: 0;
+  left: 340px;
+  width: calc(100vw - 340px);
   height: 100vh;
   display: block;
   background: var(--hth-pearl);
@@ -684,6 +687,12 @@ body.is-dragging .dropzone {
 
 /* ---------- Small screens: panel becomes a bottom sheet ---------- */
 @media (max-width: 640px) {
+  /* Phones: preview on top, panel as a bottom sheet below it. */
+  #stage {
+    left: 0;
+    width: 100vw;
+    height: calc(45vh - 20px);
+  }
   .panel {
     top: auto;
     left: 10px;
@@ -713,4 +722,17 @@ body.is-dragging .dropzone {
   .picker__search {
     width: 100%;
   }
+}
+
+.plain-hint {
+  display: grid;
+  gap: 4px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--hth-slate);
+}
+.plain-hint .link-btn {
+  justify-self: start;
 }

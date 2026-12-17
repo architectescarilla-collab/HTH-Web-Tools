@@ -5,7 +5,7 @@ Internal browser tools for the Harry the Hirer design team. It's a static site b
 
 | Tool | Path | Status |
 |---|---|---|
-| Texture Maker | `/texture-maker/` | v1 complete: 18 patterns, solid colour or uploaded image, tile size, rows and columns, joints, adjustments and tint, PNG/JPG export, settings files |
+| Texture Maker | `/texture-maker/` | v1 complete: None + 18 patterns, solid colour or uploaded image, tile size, rows and columns, joints, adjustments and tint, PNG/JPG export, settings files |
 
 ## Run locally
 

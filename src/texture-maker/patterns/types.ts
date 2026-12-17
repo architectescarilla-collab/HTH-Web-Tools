@@ -9,6 +9,8 @@ export interface Tile {
 }
 
 export type PatternCategory =
+  /** Only the None pattern: listed under "All categories", not in the filter. */
+  | 'None'
   | 'Brick Bond'
   | 'Paving'
   | 'Parquetry'
@@ -51,6 +53,11 @@ export interface PatternDef {
   rowStep?: number;
   /** Columns must be a multiple of this. */
   colStep?: number;
+  /**
+   * No tiles: the material fills the texture, with no joints, rows/columns
+   * or per-tile randomness (the None pattern).
+   */
+  plain?: boolean;
   /** Labels for the Width / Height fields when they mean something else (e.g. Large / Small). */
   sizeLabels?: [string, string];
   /**

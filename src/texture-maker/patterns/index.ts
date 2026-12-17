@@ -1,4 +1,5 @@
 import type { PatternCategory, PatternDef } from './types';
+import { none } from './none';
 import { stack } from './brick-bond/stack';
 import { stretcher, thirdRunning, quarterRunning } from './brick-bond/running';
 import { flemish, english, common } from './brick-bond/headers';
@@ -9,6 +10,7 @@ import { hexagonal, cubic, diamond, fishscale } from './geometric/geometric';
 
 /** Every pattern the app offers, in picker order. Add a new one by importing it here. */
 export const PATTERNS: PatternDef[] = [
+  none,
   stack,
   stretcher,
   thirdRunning,
@@ -40,7 +42,12 @@ export const CATEGORIES: PatternCategory[] = [
 ];
 
 export function getPattern(id: string): PatternDef {
-  return PATTERNS.find((p) => p.id === id) ?? PATTERNS[0];
+  return PATTERNS.find((p) => p.id === id) ?? stack;
+}
+
+/** Joint actually used: plain patterns (None) have no joints. */
+export function jointOf(patternId: string, joint: number): number {
+  return getPattern(patternId).plain ? 0 : joint;
 }
 
 /** Round a row/column count up to the pattern's step so it tiles seamlessly. */

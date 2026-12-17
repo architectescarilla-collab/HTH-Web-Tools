@@ -1,4 +1,4 @@
-import { getPattern } from '../patterns';
+import { getPattern, jointOf } from '../patterns';
 import type { PatternOutput, Tile } from '../patterns/types';
 import { getMaterialImage, type MaterialImage } from '../material-image';
 import type { TextureState } from '../state';
@@ -18,7 +18,7 @@ export interface Layout extends PatternOutput {
 
 /** Lay out one seamless repeat for the current settings (all in mm). */
 export function layout(s: TextureState): Layout {
-  const j = s.joint.size;
+  const j = jointOf(s.patternId, s.joint.size);
   const p = getPattern(s.patternId);
   let w = s.tileW + j;
   let h = s.tileH + j;
@@ -70,7 +70,7 @@ export function renderTexture(
   // a fraction of a pixel left over would show as a seam when tiled.
   ctx.scale(out.width / rep.width, out.height / rep.height);
 
-  const j = s.joint.size;
+  const j = jointOf(s.patternId, s.joint.size);
   const img = s.material.kind === 'upload' && s.material.image ? getMaterialImage() : null;
 
   // Adjustments and tint apply to the tile faces only, never the joints.
@@ -153,13 +153,26 @@ function imageTransform(
   dx: number,
   dy: number,
 ): DOMMatrix {
+  const opts = s.material.image!;
+  if (getPattern(s.patternId).plain) {
+    // None: one image over the whole texture, no random turn or offset.
+    // Real size starts at the corner, so it repeats seamlessly when the
+    // texture is a whole number of image widths/heights.
+    const f = tileFrame(tile);
+    if (opts.mode === 'fit') {
+      const k = Math.max(f.length / img.width, f.width / img.height);
+      return new DOMMatrix()
+        .translate(dx + (f.length - img.width * k) / 2, dy + (f.width - img.height * k) / 2)
+        .scale(k);
+    }
+    return new DOMMatrix().translate(dx, dy).scale(opts.widthMm / img.width);
+  }
   const f = tileFrame(tile);
   const rnd = tileRandom(s.seed, index);
   const flip = rnd() < 0.5 ? 0 : 180;
   const m = new DOMMatrix()
     .translate(f.cx + dx, f.cy + dy)
     .rotate((f.angle * 180) / Math.PI + flip);
-  const opts = s.material.image!;
   if (opts.mode === 'fit') {
     // Cover the tile with the whole image, centred; any spare is used to vary the crop.
     const k = Math.max(f.length / img.width, f.width / img.height);

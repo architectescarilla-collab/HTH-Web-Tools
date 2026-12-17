@@ -3,6 +3,7 @@ import type { PatternDef } from '../patterns/types';
 import { layout } from '../render/texture';
 import { NO_TINT, normalise, type TextureState } from '../state';
 import { AdjustmentsPopover, adjustSummary } from './adjustments';
+import { getMaterialImage } from '../material-image';
 import { patternIcon } from './icons';
 import { bindMaterial } from './material';
 import { PatternPicker } from './picker';
@@ -40,11 +41,33 @@ export function bindPanel(initial: TextureState, onChange: (s: TextureState) => 
     tintColor: $<HTMLInputElement>('tint-color'),
     tintHex: $<HTMLInputElement>('tint-hex'),
     tintReset: $<HTMLButtonElement>('tint-reset'),
+    countFields: $<HTMLDivElement>('count-fields'),
+    jointGroup: $<HTMLElement>('joint-group'),
+    plainHint: $<HTMLParagraphElement>('plain-hint'),
+    plainHintText: $<HTMLSpanElement>('plain-hint-text'),
+    plainMatch: $<HTMLButtonElement>('plain-match'),
   };
+
+  /**
+   * With None and a real-size image, the image's own repeat in mm, so the
+   * texture can be sized to a whole number of repeats. Null otherwise.
+   */
+  function plainImageRepeat(s: TextureState): { w: number; h: number } | null {
+    const img = getMaterialImage();
+    const o = s.material.image;
+    if (!getPattern(s.patternId).plain || s.material.kind !== 'upload' || !img || !o || o.mode !== 'continuous') {
+      return null;
+    }
+    const r = (v: number) => Math.round(v * 10) / 10;
+    return { w: r(o.widthMm), h: r((o.widthMm * img.height) / img.width) };
+  }
 
   const picker = new PatternPicker(el.patternBtn, (p: PatternDef) => {
     // Patterns differ a lot (bricks vs hexagons), so start from the pattern's own sizes.
     state = normalise({ ...state, patternId: p.id, ...p.defaults });
+    // None with a real-size image: start at exactly one image, so it repeats seamlessly.
+    const imgRep = plainImageRepeat(state);
+    if (imgRep) state = { ...state, tileW: imgRep.w, tileH: imgRep.h };
     // Defaults assume a 10 mm joint; with another joint, settle on sizes that fit.
     const rep = layout(state);
     if (rep.adjusted) state = { ...state, tileW: rep.tileW, tileH: rep.tileH };
@@ -89,7 +112,10 @@ export function bindPanel(initial: TextureState, onChange: (s: TextureState) => 
   function writeInputs() {
     const p = getPattern(state.patternId);
     el.patternName.textContent = p.name;
-    el.patternCat.textContent = p.category;
+    el.patternCat.textContent = p.plain ? 'Plain material' : p.category;
+    // None has no tiles: rows, columns and joints don't apply.
+    el.countFields.hidden = Boolean(p.plain);
+    el.jointGroup.hidden = Boolean(p.plain);
     el.patternIcon.src = patternIcon(p, 60);
     picker.setCurrent(p.id);
     const [wl, hl] = p.sizeLabels ?? ['Width', 'Height'];
@@ -128,6 +154,15 @@ export function bindPanel(initial: TextureState, onChange: (s: TextureState) => 
       : fitMessage;
     el.fitNote.textContent = fit;
     el.fitNote.hidden = !fit;
+
+    const imgRep = plainImageRepeat(state);
+    const whole = (a: number, b: number) => Math.abs(a / b - Math.round(a / b)) < 0.002 && a >= b * 0.999;
+    const seamless = !imgRep || (whole(state.tileW, imgRep.w) && whole(state.tileH, imgRep.h));
+    el.plainHint.hidden = seamless;
+    if (imgRep && !seamless) {
+      el.plainHintText.textContent =
+        `The image repeats every ${imgRep.w} × ${imgRep.h} mm. Use whole multiples of that for a seamless texture.`;
+    }
     onChange(state);
   }
 
@@ -163,6 +198,14 @@ export function bindPanel(initial: TextureState, onChange: (s: TextureState) => 
       emit();
     });
   }
+
+  el.plainMatch.addEventListener('click', () => {
+    const imgRep = plainImageRepeat(state);
+    if (!imgRep) return;
+    state = normalise({ ...state, tileW: imgRep.w, tileH: imgRep.h });
+    writeInputs();
+    emit();
+  });
 
   bindColor(el.matColor, el.matHex, (c) => {
     state = { ...state, material: { ...state.material, color: c } };

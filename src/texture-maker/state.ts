@@ -92,8 +92,8 @@ export function normalise(s: TextureState): TextureState {
   return {
     ...s,
     patternId: p.id,
-    rows: clamp(snapCount(s.rows, p.rowStep), LIMITS.count.min, LIMITS.count.max),
-    cols: clamp(snapCount(s.cols, p.colStep), LIMITS.count.min, LIMITS.count.max),
+    rows: p.plain ? 1 : clamp(snapCount(s.rows, p.rowStep), LIMITS.count.min, LIMITS.count.max),
+    cols: p.plain ? 1 : clamp(snapCount(s.cols, p.colStep), LIMITS.count.min, LIMITS.count.max),
     tileW: clamp(s.tileW, LIMITS.tile.min, LIMITS.tile.max),
     tileH: clamp(s.tileH, LIMITS.tile.min, LIMITS.tile.max),
     joint: { ...s.joint, size: clamp(s.joint.size, LIMITS.joint.min, LIMITS.joint.max) },

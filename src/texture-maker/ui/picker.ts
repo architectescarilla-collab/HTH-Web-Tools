@@ -53,6 +53,7 @@ export class PatternPicker {
       btn.dataset.category = p.category;
       btn.dataset.name = p.name.toLowerCase();
       btn.innerHTML = `<img alt="" width="56" height="56" /><span>${p.name}</span>`;
+      if (p.plain) btn.title = 'No pattern: the material fills the whole texture';
       btn.addEventListener('click', () => {
         this.onPick(p);
         this.close();

@@ -5,16 +5,15 @@ import { bindPanel } from './ui/panel';
 import { SavePopover } from './ui/save';
 
 const stage = document.getElementById('stage') as HTMLCanvasElement;
-const panel = document.getElementById('panel') as HTMLElement;
 
-// Centre the repeat box in the space the panel leaves free.
-const preview = new Preview(stage, () => {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  const r = panel.getBoundingClientRect();
-  if (w <= 640) return { left: 0, top: 0, right: w, bottom: r.top };
-  return { left: r.right, top: 0, right: w, bottom: h };
-});
+// The preview has its own area beside the panel (see style.css), so the
+// repeat box centres in the whole canvas.
+const preview = new Preview(stage, () => ({
+  left: 0,
+  top: 0,
+  right: stage.clientWidth,
+  bottom: stage.clientHeight,
+}));
 
 let saveTimer = 0;
 const initial = loadState();
