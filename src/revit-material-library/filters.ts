@@ -6,7 +6,6 @@ export interface Filters {
   colours: string[]; // colour group names
   brand: string;
   finish: string;
-  maps: 'all' | 'yes' | 'no';
   sort: 'name' | 'category' | 'used' | 'colour';
 }
 
@@ -16,7 +15,6 @@ export const EMPTY_FILTERS: Filters = {
   colours: [],
   brand: '',
   finish: '',
-  maps: 'all',
   sort: 'name',
 };
 
@@ -35,8 +33,6 @@ export function matches(m: Material, f: Filters, skip?: keyof Filters): boolean 
   if (skip !== 'colours' && f.colours.length && !f.colours.includes(m.colourGroup)) return false;
   if (skip !== 'brand' && f.brand && m.brand !== f.brand) return false;
   if (skip !== 'finish' && f.finish && m.finish !== f.finish) return false;
-  if (skip !== 'maps' && f.maps === 'yes' && !m.maps.length) return false;
-  if (skip !== 'maps' && f.maps === 'no' && m.maps.length) return false;
   return true;
 }
 
@@ -68,7 +64,6 @@ export function filtersToQuery(f: Filters): string {
   if (f.colours.length) p.set('colour', f.colours.join(','));
   if (f.brand) p.set('brand', f.brand);
   if (f.finish) p.set('finish', f.finish);
-  if (f.maps !== 'all') p.set('maps', f.maps);
   if (f.sort !== 'name') p.set('sort', f.sort);
   return p.toString();
 }
@@ -76,7 +71,6 @@ export function filtersToQuery(f: Filters): string {
 export function filtersFromQuery(search: string): Filters {
   const p = new URLSearchParams(search);
   const list = (k: string) => (p.get(k) ? p.get(k)!.split(',').filter(Boolean) : []);
-  const maps = p.get('maps');
   const sort = p.get('sort');
   return {
     q: p.get('q') ?? '',
@@ -84,7 +78,6 @@ export function filtersFromQuery(search: string): Filters {
     colours: list('colour'),
     brand: p.get('brand') ?? '',
     finish: p.get('finish') ?? '',
-    maps: maps === 'yes' || maps === 'no' ? maps : 'all',
     sort: sort === 'category' || sort === 'used' || sort === 'colour' ? sort : 'name',
   };
 }

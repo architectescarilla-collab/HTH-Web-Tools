@@ -6,7 +6,7 @@ Internal browser tools for the Harry the Hirer design team. It's a static site b
 | Tool | Path | Status |
 |---|---|---|
 | Texture Maker | `/texture-maker/` | v1 complete: 3D sphere / plane preview, None + 18 patterns, solid colour or uploaded image, tile size, rows and columns, joints, adjustments and tint, PNG/JPG export, settings files |
-| Revit Material Library | `/revit-material-library/` | 828 HTH materials, filters, 3D sphere / plane view, map downloads, Open in Texture Maker |
+| Revit Material Library | `/revit-material-library/` | 370 HTH materials with texture maps, filters, 3D sphere / plane view, map downloads, Open in Texture Maker |
 | Material Tracker | none yet | Placeholder card: under development |
 
 ## Run locally
@@ -117,6 +117,9 @@ To add another tool, create `<tool>/index.html` and add it to `vite.config.ts`.
 | Material list (`materials.json`) | `public/revit-material-library/` | **Yes** |
 | Sphere thumbnails (~10 KB each) and 1024 px previews | `public/revit-material-library/assets/` | **Yes**: served by the website |
 | Original maps for **downloading** | Cloudflare R2 bucket `hth-material-library`, under `maps/` | No |
+
+Only materials that have texture maps are listed: the library is for downloading maps.
+Plain-colour materials are left out; add `--include-plain` to the build script to list them too.
 
 R2 is only used when someone clicks **Download**. Browsing, thumbnails and the 3D / plane views all
 load from the website itself, so R2 stays far inside its free allowance (about 1 GB stored, and one

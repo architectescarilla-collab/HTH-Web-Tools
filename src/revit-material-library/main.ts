@@ -17,7 +17,6 @@ const el = {
   colours: $('colour-swatches'),
   brand: $<HTMLSelectElement>('brand'),
   finish: $<HTMLSelectElement>('finish'),
-  maps: [...document.querySelectorAll<HTMLButtonElement>('[data-maps]')],
   sort: $<HTMLSelectElement>('sort'),
   thumb: $<HTMLInputElement>('thumb-size'),
   reset: $<HTMLButtonElement>('reset'),
@@ -150,11 +149,6 @@ function render() {
   fillSelect(el.brand, 'brand', 'All brands', (m) => m.brand);
   fillSelect(el.finish, 'finish', 'All finishes', (m) => m.finish);
 
-  for (const b of el.maps) {
-    const on = b.dataset.maps === filters.maps;
-    b.classList.toggle('is-active', on);
-    b.setAttribute('aria-checked', String(on));
-  }
   el.sort.value = filters.sort;
 
   // Grid: show/hide existing cards and put them in order.
@@ -199,7 +193,6 @@ function renderActive() {
   for (const c of filters.colours) add(c, `colour:${c}`);
   if (filters.brand) add(filters.brand, 'brand');
   if (filters.finish) add(filters.finish, 'finish');
-  if (filters.maps !== 'all') add(filters.maps === 'yes' ? 'With maps' : 'Colour only', 'maps');
   el.active.innerHTML = chips.join('');
 }
 
@@ -219,7 +212,6 @@ el.colours.addEventListener('click', (e) => {
 });
 el.brand.addEventListener('change', () => set({ brand: el.brand.value }));
 el.finish.addEventListener('change', () => set({ finish: el.finish.value }));
-for (const b of el.maps) b.addEventListener('click', () => set({ maps: b.dataset.maps as Filters['maps'] }));
 el.sort.addEventListener('change', () => set({ sort: el.sort.value as Filters['sort'] }));
 el.reset.addEventListener('click', () => set({ ...EMPTY_FILTERS, sort: filters.sort }));
 el.active.addEventListener('click', (e) => {
@@ -231,7 +223,6 @@ el.active.addEventListener('click', (e) => {
   else if (k === 'colour') set({ colours: filters.colours.filter((c) => c !== v) });
   else if (k === 'brand') set({ brand: '' });
   else if (k === 'finish') set({ finish: '' });
-  else if (k === 'maps') set({ maps: 'all' });
 });
 
 const toggle = (list: string[], v: string) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);

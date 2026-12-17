@@ -140,6 +140,9 @@ def main() -> int:
     ap.add_argument("--force", action="store_true", help="re-make thumbnails and previews that already exist")
     ap.add_argument("--json", default="public/revit-material-library/materials.json")
     ap.add_argument("--limit", type=int, default=0, help="only the first N materials (testing)")
+    ap.add_argument("--include-plain", action="store_true",
+                    help="also list materials with no texture maps (plain colours); off by default, "
+                         "since the library is for downloading maps")
     args = ap.parse_args()
 
     audit = Path(args.audit)
@@ -238,6 +241,9 @@ def main() -> int:
             maps.append({"type": t["map"], "file": t["file"], "url": f"maps/{t['file']}", **p,
                          "sizeMm": size})
 
+        if not maps and not args.include_plain:
+            continue  # plain colour: nothing to download
+
         # Thumbnail: colour map, else bump map tinted with the material colour, else solid colour.
         colour_map = next((x for x in maps if x["type"] == "colour"), None)
         bump_map = next((x for x in maps if x["type"] == "bump"), None)
@@ -279,6 +285,17 @@ def main() -> int:
         })
         if i % 50 == 0 or i == len(names):
             print(f"  {i}/{len(names)} materials")
+
+    # Remove thumbnails and previews that no listed material uses any more.
+    keep = {r["thumb"] for r in records} | {m["preview"] for r in records for m in r["maps"]}
+    removed = 0
+    for sub in ("thumbs", "previews") if not args.limit else ():  # never prune on a test run
+        for f in (out / sub).iterdir():
+            if f"{sub}/{f.name}" not in keep:
+                f.unlink()
+                removed += 1
+    if removed:
+        print(f"Removed {removed} unused thumbnails/previews.")
 
     Path(args.json).parent.mkdir(parents=True, exist_ok=True)
     payload = {"generated": __import__("datetime").datetime.now().isoformat(timespec="seconds"),
