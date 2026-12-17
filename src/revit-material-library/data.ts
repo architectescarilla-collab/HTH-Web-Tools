@@ -13,7 +13,8 @@ export interface MaterialMap {
   sizeMm: [number, number] | null;
 }
 
-export interface Material {
+/** One HTH material: a colour of a base. */
+export interface Variant {
   id: string;
   name: string;
   cls: string;
@@ -23,16 +24,38 @@ export interface Material {
   category: string;
   description: string;
   tags: string[];
-  /** What the material looks like on average (texture average or its colour). */
+  /** The material's shading colour: used to colour a neutral base. */
+  tint: [number, number, number];
+  /** What the variant looks like on average (its tint, or the map's average colour). */
   swatch: [number, number, number];
   rgb: [number, number, number];
   appearanceRgb: [number, number, number] | null;
   glossiness: number | null;
   families: string[];
   maps: MaterialMap[];
-  thumb: string;
   /** Added on load: the colour group used by the Colour filter. */
   colourGroup: ColourGroup;
+}
+
+/** A card: one base texture and the HTH materials (colours) that use it. */
+export interface Base {
+  id: string;
+  title: string;
+  cls: string;
+  category: string;
+  brand: string;
+  /** True when the base is neutral and each variant colours it with its tint. */
+  tinted: boolean;
+  /** The colour shown on the card's thumbnail (and opened first). */
+  cover: string;
+  thumb: string;
+  variants: Variant[];
+}
+
+/** Display name for a variant: its colour, plus finish when known. */
+export function variantLabel(v: Variant): string {
+  const colour = v.colour && v.colour !== 'TBC' ? v.colour : v.name.replace(/^HTH - /, '');
+  return v.finish && v.finish !== 'TBC' && !colour.includes(v.finish) ? `${colour} · ${v.finish}` : colour;
 }
 
 /** Thumbnails and previews ship with the website (small, static). */
@@ -51,18 +74,23 @@ export const assetUrl = (rel: string) => join(STATIC_BASE, rel);
 /** Original map download (`maps/<file>` from materials.json). */
 export const downloadUrl = (rel: string) => join(DOWNLOAD_BASE, rel);
 
-export async function loadMaterials(): Promise<{ materials: Material[]; generated: string }> {
+export async function loadLibrary(): Promise<{ bases: Base[]; variantCount: number; generated: string }> {
   const res = await fetch('/revit-material-library/materials.json');
   if (!res.ok) throw new Error(`Couldn’t load the material list (${res.status}).`);
-  const data = (await res.json()) as { generated: string; materials: Omit<Material, 'colourGroup'>[] };
+  const data = (await res.json()) as {
+    generated: string;
+    variantCount: number;
+    bases: (Omit<Base, 'variants'> & { variants: Omit<Variant, 'colourGroup'>[] })[];
+  };
+  if (!Array.isArray(data.bases)) throw new Error('The material list is out of date: re-run the build script.');
   version = (data.generated ?? '').replace(/\D/g, '');
   return {
     generated: data.generated,
-    materials: data.materials.map((m) => {
-      // Older data files have no swatch: fall back to the recorded colours.
-      const swatch = m.swatch ?? m.appearanceRgb ?? m.rgb ?? [180, 180, 180];
-      return { ...m, swatch, colourGroup: colourGroup(swatch) };
-    }),
+    variantCount: data.variantCount,
+    bases: data.bases.map((b) => ({
+      ...b,
+      variants: b.variants.map((v) => ({ ...v, colourGroup: colourGroup(v.swatch) })),
+    })),
   };
 }
 

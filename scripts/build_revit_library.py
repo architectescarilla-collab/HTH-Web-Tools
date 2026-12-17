@@ -129,6 +129,69 @@ def texture_for_sphere(path: Path | None, tint, px_per_mm: float, rep_mm) -> np.
     return arr
 
 
+# ---------- grouping helpers ----------
+
+def visible_tint(tint) -> list:
+    """Lift very dark colours a little so the weave or grain still shows (as on real black fabric).
+    Same rule as visibleTint() in src/revit-material-library/detail.ts."""
+    r, g, b = tint
+    lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    lift = max(0.0, 40 - lum)
+    return [min(255.0, c + lift) for c in tint]
+
+
+def tint_texture(tex: np.ndarray, tint) -> np.ndarray:
+    """Keep the texture's light and shade, but make its average the given colour."""
+    lum = tex @ np.array([0.2126, 0.7152, 0.0722])
+    mean = max(lum.mean(), 1.0)
+    return np.clip((lum / mean)[..., None] * np.array(visible_tint(tint), dtype=np.float64), 0, 255)
+
+
+def cover_variant(vs: list) -> dict:
+    """The colour to show on the card: a mid-tone reads best as a thumbnail."""
+    return min(vs, key=lambda v: abs(0.2126 * v["tint"][0] + 0.7152 * v["tint"][1] + 0.0722 * v["tint"][2] - 140))
+
+
+_NOISE = {"hth", "shared", "generic", "base", "mask", "bump", "cutout", "diff", "diffuse"}
+
+
+def colours_differ(vs: list) -> bool:
+    """True when the materials' shading colours are noticeably different."""
+    cols = np.array([v["tint"] for v in vs], dtype=np.float64)
+    return float(np.abs(cols[:, None, :] - cols[None, :, :]).sum(axis=2).max()) > 40
+
+
+def base_title(base_file: str, vs: list, tinted: bool) -> str:
+    """A readable name for a shared base, e.g. HTH_FAB_Cameo_Base.jpg -> "Cameo"."""
+    if tinted and len(vs) > 2:
+        # Colour variants often share leading words: "Finley Weave Black / Blue" -> "Finley Weave".
+        names = [v["colour"].split() for v in vs]
+        common = []
+        for words in zip(*names):
+            if len({w.lower() for w in words}) != 1:
+                break
+            common.append(words[0])
+        if common:
+            return " ".join(common)
+    parts = re.split(r"[_\-\s]+", Path(base_file).stem)
+    category = vs[0]["category"].lower()
+    words = [w for w in parts if w.lower() not in _NOISE and w.upper() not in CLS_LABELS]
+    if len(words) > 1 and words[0].lower() == category:
+        words = words[1:]  # "Fabric Margot Charcoal" -> "Margot Charcoal"
+    title = " ".join(words).strip()
+    if not title:
+        brands = {v["brand"] for v in vs if v["brand"] not in ("Generic", "")}
+        title = brands.pop() if len(brands) == 1 else vs[0]["category"]
+    return title
+
+
+def variant_label(v: dict) -> str:
+    """How a single material reads on its own: its colour (and finish, if known)."""
+    if v["colour"] and v["colour"] != "TBC":
+        return v["colour"]
+    return re.sub(r"^HTH - ", "", v["name"])
+
+
 # ---------- main ----------
 
 def main() -> int:
@@ -137,7 +200,9 @@ def main() -> int:
     ap.add_argument("--textures", required=True, help="centralised texture folder (_BIM/Textures)")
     ap.add_argument("--out", default="public/revit-material-library/assets",
                     help="folder for thumbnails and previews (served by the website)")
-    ap.add_argument("--force", action="store_true", help="re-make thumbnails and previews that already exist")
+    ap.add_argument("--force", action="store_true", help="re-make all thumbnails (fast)")
+    ap.add_argument("--force-previews", action="store_true",
+                    help="also re-make all previews from the originals (slow: reads every full-size map)")
     ap.add_argument("--json", default="public/revit-material-library/materials.json")
     ap.add_argument("--limit", type=int, default=0, help="only the first N materials (testing)")
     ap.add_argument("--include-plain", action="store_true",
@@ -210,22 +275,21 @@ def main() -> int:
         img = Image.open(src)
         w, h = img.size
         dst = out / "previews" / (Path(file).stem + ".jpg")
-        if args.force or not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
+        if args.force_previews or not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
             im = img.convert("RGB")
             im.thumbnail((PREVIEW_MAX, PREVIEW_MAX), Image.LANCZOS)
             im.save(dst, "JPEG", quality=82, optimize=True, progressive=True)
         previews[file] = {"preview": f"previews/{dst.name}", "width": w, "height": h, "bytes": src.stat().st_size}
         return previews[file]
 
-    # 5. Records + thumbnails.
-    records = []
+    # 5. One record per material (a "variant"), with its maps and colour.
+    variants = []
     names = sorted(mats)
     if args.limit:
         names = names[: args.limit]
-    for i, name in enumerate(names, 1):
+    for name in names:
         m = mats[name]
         info = parse_name(name)
-        slug = slugify(name)
         rgb = most_common(m["rgb"]) or [180, 180, 180]
         asset = most_common(m["asset"])
         maps = []
@@ -240,54 +304,85 @@ def main() -> int:
             size = most_common(sizes.get((name, t["map"]), []))
             maps.append({"type": t["map"], "file": t["file"], "url": f"maps/{t['file']}", **p,
                          "sizeMm": size})
-
         if not maps and not args.include_plain:
             continue  # plain colour: nothing to download
-
-        # Thumbnail: colour map, else bump map tinted with the material colour, else solid colour.
-        colour_map = next((x for x in maps if x["type"] == "colour"), None)
-        bump_map = next((x for x in maps if x["type"] == "bump"), None)
-        swatch = asset or rgb
-        src_map = colour_map or bump_map
-        rep = tuple(src_map["sizeMm"]) if src_map and src_map.get("sizeMm") else (DEFAULT_SIZE_MM, DEFAULT_SIZE_MM)
-        D = max(1000.0, 1.25 * max(rep))
-        px_per_mm = (2 * THUMB_PX) / D * 1.5
-        if src_map:
-            tex = texture_for_sphere(out / src_map["preview"], None, px_per_mm, rep)
-            if src_map is bump_map:
-                lum = tex.mean(axis=2, keepdims=True) / 255
-                tex = lum * np.array(swatch, dtype=np.float64)
-        else:
-            tex = texture_for_sphere(None, swatch, px_per_mm, rep)
-        # Representative colour (for the colour filter and placeholders): what the
-        # material actually looks like, i.e. the texture's average where there is one.
-        avg = [int(round(c)) for c in tex.reshape(-1, 3).mean(axis=0)]
-        thumb = out / "thumbs" / f"{slug}.webp"
-        src_file = textures / src_map["file"] if src_map else None
-        stale = not thumb.exists() or (src_file and src_file.exists() and thumb.stat().st_mtime < src_file.stat().st_mtime)
-        if args.force or stale:
-            render_sphere(tex, rep, THUMB_PX).save(thumb, "WEBP", quality=82, method=6)
-
-        records.append({
-            "id": slug,
+        main = next((x for x in maps if x["type"] == "colour"), None) or (maps[0] if maps else None)
+        variants.append({
+            "id": slugify(name),
             "name": name,
             **info,
             "category": CLS_LABELS.get(info["cls"], info["cls"]),
             "description": m["desc"],
             "tags": sorted(m["keywords"], key=str.lower),
-            "swatch": avg,
+            # The shading colour is where HTH records each variant's intended colour;
+            # the appearance colour is often Revit's default grey.
+            "tint": rgb,
             "rgb": rgb,
             "appearanceRgb": asset,
             "glossiness": most_common(m["gloss"]),
             "families": sorted(m["families"], key=str.lower),
             "maps": maps,
-            "thumb": f"thumbs/{slug}.webp",
+            "_main": main["file"] if main else f"plain:{slugify(name)}",
+            "_mainMap": main,
         })
-        if i % 50 == 0 or i == len(names):
-            print(f"  {i}/{len(names)} materials")
+
+    # 6. Group variants that share a base map: one card per base, colour variants inside.
+    by_base: dict[str, list] = collections.defaultdict(list)
+    for v in variants:
+        by_base[v["_main"]].append(v)
+
+    records = []
+    for i, (base, vs) in enumerate(sorted(by_base.items()), 1):
+        vs.sort(key=lambda v: v["colour"].lower())
+        main = vs[0]["_mainMap"]
+        rep = tuple(main["sizeMm"]) if main and main.get("sizeMm") else (DEFAULT_SIZE_MM, DEFAULT_SIZE_MM)
+        D = max(1000.0, 1.25 * max(rep))
+        px_per_mm = (2 * THUMB_PX) / D * 1.5
+        if main:
+            tex = texture_for_sphere(out / main["preview"], None, px_per_mm, rep)
+        else:
+            tex = texture_for_sphere(None, vs[0]["tint"], px_per_mm, rep)
+        # Tint only real bases, whose colour lives in each material's shading colour:
+        # - the only image is a bump map (no colour image at all), or
+        # - several differently coloured materials share a map named as a base / mask.
+        # Anything else (timber, marble, a printed panel, a fabric photo) is shown as it is.
+        tinted = bool(main) and (
+            main["type"] != "colour"
+            or (len(vs) > 1 and colours_differ(vs) and re.search(r"(base|mask)", main["file"], re.I) is not None)
+        )
+        avg = [int(round(c)) for c in tex.reshape(-1, 3).mean(axis=0)]
+        for v in vs:
+            v["swatch"] = v["tint"] if tinted else avg
+        cover = cover_variant(vs) if tinted else vs[0]
+        thumb_tex = tint_texture(tex, cover["tint"]) if tinted and main else tex
+
+        gid = slugify(Path(base).stem) if main else vs[0]["id"]
+        thumb = out / "thumbs" / f"{gid}.webp"
+        src_file = textures / main["file"] if main else None
+        stale = not thumb.exists() or (src_file and src_file.exists() and thumb.stat().st_mtime < src_file.stat().st_mtime)
+        if args.force or stale:
+            render_sphere(thumb_tex, rep, THUMB_PX).save(thumb, "WEBP", quality=82, method=6)
+
+        for v in vs:
+            v.pop("_main")
+            v.pop("_mainMap")
+        brands = {v["brand"] for v in vs}
+        records.append({
+            "id": gid,
+            "title": base_title(base, vs, tinted) if len(vs) > 1 else variant_label(vs[0]),
+            "cls": most_common([v["cls"] for v in vs]),
+            "category": most_common([v["category"] for v in vs]),
+            "brand": brands.pop() if len(brands) == 1 else "Various",
+            "tinted": tinted,
+            "cover": cover["id"],
+            "thumb": f"thumbs/{gid}.webp",
+            "variants": vs,
+        })
+        if i % 50 == 0 or i == len(by_base):
+            print(f"  {i}/{len(by_base)} bases")
 
     # Remove thumbnails and previews that no listed material uses any more.
-    keep = {r["thumb"] for r in records} | {m["preview"] for r in records for m in r["maps"]}
+    keep = {r["thumb"] for r in records} | {m["preview"] for r in records for v in r["variants"] for m in v["maps"]}
     removed = 0
     for sub in ("thumbs", "previews") if not args.limit else ():  # never prune on a test run
         for f in (out / sub).iterdir():
@@ -299,10 +394,11 @@ def main() -> int:
 
     Path(args.json).parent.mkdir(parents=True, exist_ok=True)
     payload = {"generated": __import__("datetime").datetime.now().isoformat(timespec="seconds"),
-               "count": len(records), "materials": records}
+               "version": 2, "count": len(records), "variantCount": len(variants), "bases": records}
     Path(args.json).write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    textured = sum(1 for r in records if r["maps"])
-    print(f"Wrote {args.json}: {len(records)} materials ({textured} with maps), {len(previews)} previews.")
+    shared = sum(1 for r in records if len(r["variants"]) > 1)
+    print(f"Wrote {args.json}: {len(records)} bases ({shared} with several colours), "
+          f"{len(variants)} materials, {len(previews)} previews.")
     return 0
 
 

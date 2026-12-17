@@ -410,3 +410,91 @@ body.library {
   letter-spacing: 0.3px;
   padding: 0 4px;
 }
+
+/* ---------- Colour variants ---------- */
+.card__dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+.card__dots .dot {
+  width: 11px;
+  height: 11px;
+  transition: opacity 0.12s;
+}
+.card__dots .dot.is-dim {
+  opacity: 0.18;
+}
+.card__more {
+  font-size: 10px;
+  color: var(--hth-stone);
+}
+.variants {
+  display: grid;
+  gap: 8px;
+}
+.variants__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.variants__note {
+  margin: 0;
+  font-size: 12px;
+}
+.variant {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 11px 0 6px;
+  border: 1px solid var(--hth-pearl);
+  border-radius: 999px;
+  background: var(--hth-white);
+  font: inherit;
+  font-size: 12px;
+  color: var(--hth-black);
+  cursor: pointer;
+}
+.variant:hover {
+  border-color: var(--hth-grey);
+}
+.variant.is-on {
+  border-color: var(--hth-blue);
+  box-shadow: 0 0 0 1px var(--hth-blue);
+  font-weight: 700;
+}
+.variant__dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+.variant__dot--custom {
+  background: conic-gradient(#e53935, #fdd835, #43a047, #1e88e5, #8e24aa, #e53935);
+}
+.variant--custom input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.custom-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--hth-blue-lightest);
+  font-size: 13px;
+  color: var(--hth-black);
+}
+
+[data-variant-info] {
+  display: grid;
+  gap: 14px;
+}

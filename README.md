@@ -6,7 +6,7 @@ Internal browser tools for the Harry the Hirer design team. It's a static site b
 | Tool | Path | Status |
 |---|---|---|
 | Texture Maker | `/texture-maker/` | v1 complete: 3D sphere / plane preview, None + 18 patterns, solid colour or uploaded image, tile size, rows and columns, joints, adjustments and tint, PNG/JPG export, settings files |
-| Revit Material Library | `/revit-material-library/` | 370 HTH materials with texture maps, filters, 3D sphere / plane view, map downloads, Open in Texture Maker |
+| Revit Material Library | `/revit-material-library/` | 254 bases / 370 HTH materials with texture maps, colour variants, filters, 3D sphere / plane view, map downloads, Open in Texture Maker |
 | Material Tracker | none yet | Placeholder card: under development |
 
 ## Run locally
@@ -121,6 +121,15 @@ To add another tool, create `<tool>/index.html` and add it to `vite.config.ts`.
 Only materials that have texture maps are listed: the library is for downloading maps.
 Plain-colour materials are left out; add `--include-plain` to the build script to list them too.
 
+### Bases and colour variants
+
+Materials that share a main map are shown as **one card** with their colours inside. If the shared
+map is a neutral **base** (its file name says *Base* or *Mask*, or the material only has a bump
+map), each colour tints the base with its **shading colour**, which is where HTH records the
+intended colour. Very dark colours are lifted slightly so the texture still reads. Shared
+*coloured* photos (timbers, printed panels, fabric photos) are never tinted. Tinted bases also
+offer **Try any colour**.
+
 R2 is only used when someone clicks **Download**. Browsing, thumbnails and the 3D / plane views all
 load from the website itself, so R2 stays far inside its free allowance (about 1 GB stored, and one
 read per download).
@@ -128,8 +137,8 @@ read per download).
 ### Updating the library
 
 1. Add or replace maps in `HTH\_BIM\Textures`, and update the Material Audit data if materials changed.
-2. Build the list, thumbnails and previews. Only new or changed files are re-made; add `--force`
-   to redo everything.
+2. Build the list, thumbnails and previews. Only new or changed files are re-made. Add `--force`
+   to redo all thumbnails, or `--force-previews` to also redo the previews (slow).
    ```powershell
    python -I scripts/build_revit_library.py --audit "..\Material Audit\_data" --textures "..\..\..\_BIM\Textures"
    ```
