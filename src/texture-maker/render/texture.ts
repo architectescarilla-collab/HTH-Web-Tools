@@ -1,6 +1,8 @@
 import { getPattern } from '../patterns';
 import type { PatternOutput, Tile } from '../patterns/types';
+import { getMaterialImage, type MaterialImage } from '../material-image';
 import type { TextureState } from '../state';
+import { tileFrame, tileRandom } from './frame';
 
 export interface Layout extends PatternOutput {
   /** Tile face sizes actually used, after the pattern's fit rule (mm). */
@@ -53,17 +55,27 @@ export function renderTexture(
   ctx.scale(out.width / rep.width, out.height / rep.height);
 
   const j = s.joint.size;
+  const img = s.material.kind === 'upload' && s.material.image ? getMaterialImage() : null;
+  const imgPattern = img ? ctx.createPattern(img.bitmap, 'repeat') : null;
+
   // With no joint, fill the gaps behind tiles with the tile colour so
   // anti-aliased edges don't show a hairline.
-  ctx.fillStyle = j > 0 ? s.joint.color : s.material.color;
+  ctx.fillStyle = j > 0 ? s.joint.color : img ? averageColor(img) : s.material.color;
   ctx.fillRect(0, 0, rep.width, rep.height);
 
   const copies = wrappedCopies(rep, j / 2 + 1);
 
   // 1. Tile faces, then any light/shadow a pattern asks for (e.g. Cubic).
-  for (const { tile, dx, dy } of copies) {
+  for (const { tile, index, dx, dy } of copies) {
     tracePath(ctx, tile, dx, dy);
-    ctx.fillStyle = s.material.color;
+    if (img && imgPattern) {
+      // Every copy of a tile uses the same offsets (keyed by tile index),
+      // so tiles that wrap across the repeat edge stay continuous.
+      imgPattern.setTransform(imageTransform(img, s, tile, index, dx, dy));
+      ctx.fillStyle = imgPattern;
+    } else {
+      ctx.fillStyle = s.material.color;
+    }
     ctx.fill();
     if (tile.shade) {
       ctx.fillStyle = tile.shade > 0
@@ -88,8 +100,59 @@ export function renderTexture(
   return out;
 }
 
+/**
+ * Where the image sits inside one tile: aligned with the tile's length,
+ * turned 180° at random, and (continuous mode) shifted to a random spot.
+ */
+function imageTransform(
+  img: MaterialImage,
+  s: TextureState,
+  tile: Tile,
+  index: number,
+  dx: number,
+  dy: number,
+): DOMMatrix {
+  const f = tileFrame(tile);
+  const rnd = tileRandom(s.seed, index);
+  const flip = rnd() < 0.5 ? 0 : 180;
+  const m = new DOMMatrix()
+    .translate(f.cx + dx, f.cy + dy)
+    .rotate((f.angle * 180) / Math.PI + flip);
+  const opts = s.material.image!;
+  if (opts.mode === 'fit') {
+    // Cover the tile with the whole image, centred; any spare is used to vary the crop.
+    const k = Math.max(f.length / img.width, f.width / img.height);
+    const spareX = img.width * k - f.length;
+    const spareY = img.height * k - f.width;
+    return m
+      .translate(-f.length / 2 - rnd() * spareX, -f.width / 2 - rnd() * spareY)
+      .scale(k);
+  }
+  // Continuous: the image is a sample `widthMm` wide; pick a random spot in it.
+  const k = opts.widthMm / img.width;
+  return m.translate(-rnd() * img.width * k, -rnd() * img.height * k).scale(k);
+}
+
+const averages = new WeakMap<ImageBitmap, string>();
+
+/** The image's average colour, for gaps behind tiles when there is no joint. */
+function averageColor(img: MaterialImage): string {
+  const hit = averages.get(img.bitmap);
+  if (hit) return hit;
+  const c = document.createElement('canvas');
+  c.width = c.height = 1;
+  const ctx = c.getContext('2d')!;
+  ctx.drawImage(img.bitmap, 0, 0, 1, 1);
+  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+  const css = `rgb(${r},${g},${b})`;
+  averages.set(img.bitmap, css);
+  return css;
+}
+
 export interface Placed {
   tile: Tile;
+  /** Position of the tile in the pattern's list: the same for all its wrapped copies. */
+  index: number;
   dx: number;
   dy: number;
 }
@@ -103,7 +166,7 @@ export function wrappedCopies(rep: PatternOutput, margin = 1): Placed[] {
   const out: Placed[] = [];
   const W = rep.width;
   const H = rep.height;
-  for (const tile of rep.tiles) {
+  rep.tiles.forEach((tile, index) => {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     for (const [x, y] of tile.pts) {
       if (x < x0) x0 = x;
@@ -117,9 +180,9 @@ export function wrappedCopies(rep: PatternOutput, margin = 1): Placed[] {
     const oyMin = Math.ceil((-margin - y1) / H);
     const oyMax = Math.floor((H + margin - y0) / H);
     for (let oy = oyMin; oy <= oyMax; oy++) {
-      for (let ox = oxMin; ox <= oxMax; ox++) out.push({ tile, dx: ox * W, dy: oy * H });
+      for (let ox = oxMin; ox <= oxMax; ox++) out.push({ tile, index, dx: ox * W, dy: oy * H });
     }
-  }
+  });
   return out;
 }
 

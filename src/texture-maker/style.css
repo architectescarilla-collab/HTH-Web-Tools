@@ -214,6 +214,119 @@ select.input {
   opacity: 0.45;
 }
 
+/* ---------- Upload ---------- */
+.upload-fields {
+  display: grid;
+  gap: 12px;
+}
+.upload-fields[hidden],
+#image-options[hidden],
+#image-options-2[hidden],
+#image-width-field[hidden] {
+  display: none;
+}
+.dropzone {
+  display: grid;
+  gap: 4px;
+  place-items: center;
+  padding: 20px 12px;
+  border: 1.5px dashed var(--hth-grey);
+  border-radius: var(--radius);
+  background: var(--hth-mist);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.dropzone:hover,
+.dropzone.is-over,
+body.is-dragging .dropzone {
+  border-color: var(--hth-blue);
+  background: var(--hth-blue-lightest);
+}
+.dropzone[hidden] {
+  display: none;
+}
+.dropzone__title {
+  font-size: 14px;
+  font-weight: 700;
+}
+.dropzone__sub {
+  font-size: 12px;
+  color: var(--hth-stone);
+}
+.image-card {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 4px 10px;
+  align-items: center;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  background: var(--hth-mist);
+}
+.image-card[hidden] {
+  display: none;
+}
+.image-card__thumb {
+  grid-row: span 2;
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 4px;
+  background: var(--hth-pearl);
+}
+.image-card__meta {
+  display: grid;
+  min-width: 0;
+}
+.image-card__name {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.image-card__size {
+  font-size: 11px;
+  color: var(--hth-stone);
+}
+.image-card__actions {
+  display: flex;
+  gap: 12px;
+}
+.link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--hth-blue);
+  cursor: pointer;
+}
+.link-btn:hover {
+  text-decoration: underline;
+}
+.hint.is-error {
+  color: #c62828;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+}
+.segmented--small .segmented__btn {
+  height: 30px;
+  font-size: 11px;
+  letter-spacing: 0.6px;
+}
+.shuffle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 /* ---------- Pattern button ---------- */
 .pattern-btn {
   display: flex;

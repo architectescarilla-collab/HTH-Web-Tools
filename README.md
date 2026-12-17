@@ -5,7 +5,7 @@ Internal browser tools for the Harry the Hirer design team. It's a static site b
 
 | Tool | Path | Status |
 |---|---|---|
-| Texture Maker | `/texture-maker/` | Phase 2: 18 patterns in 4 categories with a searchable picker, solid colour, tile size, rows and columns, joints |
+| Texture Maker | `/texture-maker/` | Phase 3: 18 patterns, searchable picker, solid colour or uploaded image, tile size, rows and columns, joints |
 
 ## Run locally
 
@@ -32,16 +32,31 @@ src/shared/brand.css            HTH colours, font and buttons
 src/texture-maker/
   main.ts                       Entry: connects the panel and the preview
   state.ts                      Settings, limits, autosave
+  material-image.ts             Uploaded image: decoding, and storage in this browser (IndexedDB)
   patterns/                     One file per pattern, grouped by category
     types.ts                    Pattern contract (see below)
     geometry.ts                 Shape helpers and latticeFill for repeating motifs
     index.ts                    Pattern list
   render/texture.ts             Draws one seamless repeat to a canvas
   render/preview.ts             Tiles the repeat across the screen
+  render/frame.ts               Each tile's direction and size (so the image follows the plank), seeded randomness
   ui/panel.ts                   Side panel controls
   ui/picker.ts                  Choose Pattern pop-over (category, search)
   ui/icons.ts                   Pattern icons, drawn by the real pattern engine
+  ui/material.ts                Solid / Upload switch, drop zone, image layout, Shuffle
 ```
+
+### Uploaded images
+
+Uploaded images never leave the browser. The file is kept in IndexedDB so it comes back after a
+reload, and anything over 4096 px is scaled down in memory. There are two layouts:
+
+- **Real size**: the image is a material sample of a set width in mm. Each tile shows a random
+  part of it, turned to run along the tile's length and flipped 180° at random.
+- **Fit each tile**: every tile shows the whole image, scaled to cover the tile.
+
+**Shuffle** changes the random seed. Every wrapped copy of a tile uses the same offsets, so the
+texture stays seamless.
 
 ### Adding a pattern
 

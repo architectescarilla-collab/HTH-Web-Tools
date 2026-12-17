@@ -22,8 +22,9 @@ export function patternIcon(p: PatternDef, px = 112): string {
     cols: d.cols,
     tileW: d.tileW,
     tileH: d.tileH,
-    material: { kind: 'solid', color: '#f4f4f4' },
+    material: { kind: 'solid', color: '#f4f4f4', image: null },
     joint: { size: view / 40, color: '#2b2a2a' },
+    seed: 1,
   };
   const rep = layout(state);
   const pxPerMm = px / view;

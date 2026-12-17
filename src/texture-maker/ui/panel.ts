@@ -3,6 +3,7 @@ import type { PatternDef } from '../patterns/types';
 import { layout } from '../render/texture';
 import { normalise, type TextureState } from '../state';
 import { patternIcon } from './icons';
+import { bindMaterial } from './material';
 import { PatternPicker } from './picker';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -46,6 +47,16 @@ export function bindPanel(initial: TextureState, onChange: (s: TextureState) => 
     emit();
   });
 
+  const material = bindMaterial({
+    get: () => state,
+    set(next, commit) {
+      state = normalise(next);
+      if (commit) writeInputs();
+      else material.sync();
+      emit();
+    },
+  });
+
   /** Shown after a size was changed to fit the pattern; cleared on the next edit. */
   let fitMessage = '';
 
@@ -70,6 +81,7 @@ export function bindPanel(initial: TextureState, onChange: (s: TextureState) => 
     setColor(el.jointColor, el.jointHex, state.joint.color);
     el.rows.step = String(p.rowStep ?? 1);
     el.cols.step = String(p.colStep ?? 1);
+    material.sync();
   }
 
   function emit() {
@@ -135,6 +147,14 @@ export function bindPanel(initial: TextureState, onChange: (s: TextureState) => 
 
   writeInputs();
   emit();
+
+  return {
+    /** Redraw the panel and preview, e.g. after the saved image finishes loading. */
+    refresh() {
+      writeInputs();
+      emit();
+    },
+  };
 }
 
 function setColor(swatch: HTMLInputElement, hex: HTMLInputElement, color: string) {

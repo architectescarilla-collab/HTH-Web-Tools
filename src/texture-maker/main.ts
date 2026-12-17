@@ -1,3 +1,4 @@
+import { loadStoredImage, setMaterialImage } from './material-image';
 import { Preview } from './render/preview';
 import { loadState, saveState, type TextureState } from './state';
 import { bindPanel } from './ui/panel';
@@ -15,9 +16,20 @@ const preview = new Preview(stage, () => {
 });
 
 let saveTimer = 0;
-bindPanel(loadState(), (s: TextureState) => {
+const initial = loadState();
+const controls = bindPanel(initial, (s: TextureState) => {
   preview.update(s);
   // Remember the last settings between visits.
   clearTimeout(saveTimer);
   saveTimer = window.setTimeout(() => saveState(s), 300);
 });
+
+// Bring back the last uploaded image (kept in this browser only).
+if (initial.material.image) {
+  void loadStoredImage().then((img) => {
+    if (img) {
+      setMaterialImage(img);
+      controls.refresh();
+    }
+  });
+}
