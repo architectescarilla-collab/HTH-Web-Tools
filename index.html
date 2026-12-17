@@ -53,6 +53,34 @@
         line-height: 1.5;
         color: var(--hth-slate);
       }
+      /* Tools that aren't ready yet: not clickable. */
+      .tool--soon {
+        cursor: default;
+        background: transparent;
+        border: 1px dashed var(--hth-grey);
+      }
+      .tool--soon:hover {
+        border-color: var(--hth-grey);
+        transform: none;
+      }
+      .tool--soon h2 {
+        color: var(--hth-slate);
+      }
+      .tool--empty {
+        min-height: 150px;
+      }
+      .badge {
+        display: inline-block;
+        margin-top: 12px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: var(--hth-pearl);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--hth-slate);
+      }
     </style>
   </head>
   <body>
@@ -65,8 +93,18 @@
         <a class="tool" href="/texture-maker/">
           <span class="label">Design</span>
           <h2>Texture Maker</h2>
-          <p>Build seamless tile, brick and paving texture maps for Revit and renders.</p>
+          <p>Create your own custom textures. Seamless tile texture maps.</p>
         </a>
+        <div class="tool tool--soon" aria-disabled="true">
+          <span class="label">Materials</span>
+          <h2>Material Tracker</h2>
+          <p>Under development.</p>
+          <span class="badge">Coming soon</span>
+        </div>
+        <div class="tool tool--soon tool--empty" aria-disabled="true">
+          <span class="label">&nbsp;</span>
+          <h2>HTH Tool 3</h2>
+        </div>
       </div>
     </main>
   </body>

@@ -5,7 +5,9 @@ Internal browser tools for the Harry the Hirer design team. It's a static site b
 
 | Tool | Path | Status |
 |---|---|---|
-| Texture Maker | `/texture-maker/` | v1 complete: None + 18 patterns, solid colour or uploaded image, tile size, rows and columns, joints, adjustments and tint, PNG/JPG export, settings files |
+| Texture Maker | `/texture-maker/` | v1 complete: 3D sphere / plane preview, None + 18 patterns, solid colour or uploaded image, tile size, rows and columns, joints, adjustments and tint, PNG/JPG export, settings files |
+| Material Tracker | none yet | Placeholder card: under development |
+| HTH Tool 3 | none yet | Empty placeholder card |
 
 ## Run locally
 
@@ -39,7 +41,8 @@ src/texture-maker/
     geometry.ts                 Shape helpers and latticeFill for repeating motifs
     index.ts                    Pattern list
   render/texture.ts             Draws one seamless repeat to a canvas
-  render/preview.ts             Tiles the repeat across the screen
+  render/preview.ts             Preview area: 3D sphere (default) or flat plane
+  render/sphere.ts              Per-pixel lit sphere, texture wrapped at real size
   render/color.ts               Brightness, contrast, hue, saturation, invert and tint
   render/frame.ts               Each tile's direction and size (so the image follows the plank), seeded randomness
   ui/panel.ts                   Side panel controls
