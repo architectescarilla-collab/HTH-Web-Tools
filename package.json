@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "sync:packages": "node scripts/sync-package-tracker.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

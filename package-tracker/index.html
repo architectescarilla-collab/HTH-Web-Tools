@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Furniture Package Tracker · HTH Web Tools</title>
+    <link rel="stylesheet" href="/src/shared/brand.css" />
+    <link rel="stylesheet" href="/src/package-tracker/style.css" />
+  </head>
+  <body>
+    <header class="top">
+      <a href="/" class="top__logo" title="HTH Web Tools">
+        <img src="/hth-logo.svg" alt="Harry the Hirer" width="72" height="28" />
+      </a>
+      <div class="top__text">
+        <h1>Furniture Package Tracker</h1>
+        <p>RFA families vs the H1 inventory (list A). Tick each card when it's done.</p>
+      </div>
+      <nav class="tabs" aria-label="Views">
+        <a href="#dashboard" data-view="dashboard">Dashboard</a>
+        <a href="#tracker" data-view="tracker">Tracker</a>
+        <a href="#renamed" data-view="renamed">Renamed</a>
+      </nav>
+    </header>
+
+    <main>
+      <section id="view-dashboard" class="view">
+        <div class="hero">
+          <div>
+            <div class="hero__pct" id="d-pct"></div>
+            <p id="d-line"></p>
+          </div>
+          <div class="stats" id="d-stats"></div>
+        </div>
+        <h2>Progress by category</h2>
+        <div id="d-category"></div>
+        <div class="key">
+          <span><i class="key__done"></i>Done</span>
+          <span><i class="key__left"></i>Still to do</span>
+        </div>
+        <h2>Progress by task type</h2>
+        <div id="d-type"></div>
+        <div class="two">
+          <div>
+            <h2>Ticked per day, last 14 days</h2>
+            <div class="days" id="d-days"></div>
+            <div class="days__labels" id="d-day-labels"></div>
+          </div>
+          <div>
+            <h2>Recently completed</h2>
+            <ul class="recent" id="d-recent"></ul>
+          </div>
+        </div>
+        <h2>RFA files</h2>
+        <p class="muted" id="d-files-line"></p>
+        <div class="controls">
+          <select id="fileCat" class="input" aria-label="RFA list category"></select>
+          <select id="fileSort" class="input" aria-label="Sort RFA list">
+            <option value="h1">H1 order</option>
+            <option value="unfinished">Unfinished first</option>
+            <option value="az">A–Z</option>
+            <option value="za">Z–A</option>
+            <option value="most">Most done</option>
+            <option value="least">Least done</option>
+            <option value="size">Most tasks</option>
+          </select>
+          <select id="fileShow" class="input" aria-label="Show RFAs">
+            <option value="all">All RFAs</option>
+            <option value="open">Not finished</option>
+            <option value="finished">Finished</option>
+            <option value="existing">Existing RFAs only</option>
+            <option value="new">New RFAs only</option>
+          </select>
+        </div>
+        <div class="files" id="d-files" tabindex="0" role="region" aria-label="RFA files"></div>
+      </section>
+
+      <section id="view-tracker" class="view" hidden>
+        <div class="filters">
+          <div class="controls" id="categories" role="group" aria-label="Category"></div>
+          <div class="controls">
+            <div class="controls" id="groups" role="group" aria-label="Status"></div>
+            <input type="search" id="search" class="input" placeholder="Search RFA or type" aria-label="Search RFA or type" />
+            <select id="rfa" class="input" aria-label="Filter by RFA"></select>
+            <select id="sort" class="input" aria-label="Sort cards">
+              <option value="h1">Sort: H1 order</option>
+              <option value="status">Status</option>
+              <option value="az">RFA name A–Z</option>
+              <option value="za">RFA name Z–A</option>
+              <option value="type">Type A–Z</option>
+              <option value="recent">Recently ticked</option>
+              <option value="todo">Not done first</option>
+            </select>
+            <label class="toggle"><input type="checkbox" id="hideDone" /> Hide done</label>
+            <div class="progress">
+              <div class="track"><i id="progress-bar"></i></div>
+              <span id="progress-text"></span>
+            </div>
+          </div>
+        </div>
+        <div class="summary" id="summary"></div>
+        <div class="grid" id="cards"></div>
+        <div class="foot">
+          <p class="muted" id="save-note" role="status">Ticks are saved in this browser only, so other people won't see them.</p>
+          <button type="button" class="btn" id="csv">Download CSV</button>
+        </div>
+      </section>
+
+      <section id="view-renamed" class="view" hidden>
+        <h2>Renamed RFAs</h2>
+        <p class="muted" id="renamed-line"></p>
+        <table class="renamed">
+          <thead>
+            <tr><th>Folder</th><th>Old file name</th><th>New file name (H1)</th><th>Types</th><th>Date</th></tr>
+          </thead>
+          <tbody id="renamed-rows"></tbody>
+        </table>
+      </section>
+    </main>
+    <script type="module" src="/src/package-tracker/main.ts"></script>
+  </body>
+</html>

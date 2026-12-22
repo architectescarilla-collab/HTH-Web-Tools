@@ -42,6 +42,7 @@ export default defineConfig({
         home: resolve(__dirname, 'index.html'),
         textureMaker: resolve(__dirname, 'texture-maker/index.html'),
         revitMaterialLibrary: resolve(__dirname, 'revit-material-library/index.html'),
+        packageTracker: resolve(__dirname, 'package-tracker/index.html'),
       },
     },
   },

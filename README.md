@@ -7,6 +7,7 @@ Internal browser tools for the Harry the Hirer design team. It's a static site b
 |---|---|---|
 | Texture Maker | `/texture-maker/` | v1 complete: 3D sphere / plane preview, None + 18 patterns, solid colour or uploaded image, tile size, rows and columns, joints, adjustments and tint, PNG/JPG export, settings files |
 | Revit Material Library | `/revit-material-library/` | 254 bases / 370 HTH materials with texture maps, colour variants, filters, 3D sphere / plane view, map downloads, Open in Texture Maker |
+| Furniture Package Tracker | `/package-tracker/` | 436 package types vs the H1 inventory: dashboard, tick-off cards, renamed files, CSV. Ticks are saved per browser, not shared |
 | Material Tracker | none yet | Placeholder card: under development |
 
 ## Run locally
@@ -166,3 +167,16 @@ No CORS rule is needed: the site never reads pixels from R2, it only links to th
 
 Locally, `npm run dev` serves downloads straight from `HTH\_BIM\Textures`, so R2 isn't needed to
 work on the site.
+
+## Furniture Package Tracker
+
+The task list, renamed files and starting ticks live in `src/package-tracker/data.json`, which is
+generated from the "Furniture package type tracker" Claude artifact. To refresh it after the artifact
+changes, save the artifact's page as `../furniture-tracker/index.html`, then run:
+
+```bash
+npm run sync:packages                    # or: npm run sync:packages -- path/to/index.html
+```
+
+Ticks made on the website stay in that browser (`src/package-tracker/ticks.ts`) and are kept on top of
+the synced ones. They aren't sent back to the artifact or shown to other people.
